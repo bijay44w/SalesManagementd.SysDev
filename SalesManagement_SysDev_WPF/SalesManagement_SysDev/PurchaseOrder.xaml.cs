@@ -303,7 +303,7 @@ namespace SalesManagement_SysDev
         }
 
         // =========================================
-        // 発注番号・入庫番号
+        // 発注ID・入庫番号
         // =========================================
 
         private string FormatOrderId(int id)
@@ -1207,6 +1207,11 @@ namespace SalesManagement_SysDev
 
         private void ReloadAndDisplay()
         {
+            txt_MainOrderId.Text = "";
+            txt_MainSupplierName.Text = "";
+            cmb_MainOrderStatus.SelectedIndex = 0;
+            dp_MainOrderDate.SelectedDate = null;
+
             LoadDatabaseData();
 
             DisplayOrders();
@@ -1293,7 +1298,7 @@ namespace SalesManagement_SysDev
             }
 
             var result = MessageBox.Show(
-                "発注番号「"
+                "発注ID「"
                 + selectedOrder.OrderId
                 + "」を非表示にしますか？",
                 "非表示確認",
@@ -1410,7 +1415,7 @@ namespace SalesManagement_SysDev
             }
             var result = MessageBox.Show(
                  "次の発注を入庫確定しますか？\n\n"
-                + "発注番号："
+                + "発注ID："
                 + selectedOrder.OrderId + "\n"
                 + "仕入先名："
                 + selectedOrder.SupplierName + "\n"
@@ -1510,8 +1515,8 @@ namespace SalesManagement_SysDev
                     var warehousing = new TWarehousing
                     {
                         HaId = order.HaId,
-                        EmId = null,
-                        WaDate = null,
+                        EmId = LoggedInEmployeeId,
+                        WaDate = DateTime.Now,
                         WaShelfFlag = 0,
                         WaHidden = null,
                         WaFlag = WarehousingVisibleFlag
@@ -1562,7 +1567,7 @@ namespace SalesManagement_SysDev
 
                 MessageBox.Show(
                     "入庫確定が完了しました。\n\n"
-                    + "発注番号："
+                    + "発注ID："
                     + selectedOrder.OrderId + "\n"
                     + "入庫担当社員ID："
                     + LoggedInEmployeeId + "\n"
@@ -1629,7 +1634,7 @@ namespace SalesManagement_SysDev
                 return;
             }
 
-            // 発注番号
+            // 発注ID
             txt_MainOrderId.Text = selectedOrder.OrderId;
 
             // 仕入先名
@@ -1707,7 +1712,7 @@ namespace SalesManagement_SysDev
         {
             if (order == null) return;
 
-            detail_txt_OrderId.Text = $"発注番号: {order.OrderId} (ID: {order.DatabaseId})";
+            detail_txt_OrderId.Text = $"発注ID: {order.OrderId} (ID: {order.DatabaseId})";
             detail_txt_Supplier.Text = $"仕入先: {order.SupplierName}";
             detail_txt_Date.Text = $"発注日: {order.OrderDate:yyyy/MM/dd}";
             detail_txt_Status.Text = $"状態: {order.OrderStatus} (合計: {order.TotalAmount:N0} 円)";
@@ -1870,7 +1875,7 @@ namespace SalesManagement_SysDev
 
         public string ProductName { get; set; }
 
-        public int ReceivedQuantity { get; set; }
+       public int ReceivedQuantity { get; set; }
 
         public DateTime ReceivingDate { get; set; }
     }

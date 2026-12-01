@@ -245,7 +245,7 @@
                     <StackPanel Orientation="Horizontal"
                                 Margin="0,3,12,3"
                                 VerticalAlignment="Center">
-                        <TextBlock Text="注文番号:"
+                        <TextBlock Text="注文ID:"
                                    FontWeight="SemiBold"
                                    Foreground="#334155"
                                    VerticalAlignment="Center"
@@ -486,7 +486,7 @@
 
                 <DataGrid.Columns>
 
-                    <DataGridTextColumn Header="注文番号"
+                    <DataGridTextColumn Header="注文ID"
                                         Binding="{Binding OrderId}"
                                         Width="1.0*"
                                         MinWidth="85"/>
@@ -617,11 +617,11 @@
                                            TextWrapping="Wrap"/>
                             </Border>
 
-                            <!-- 注文番号：編集時のみ表示 -->
+                            <!-- 注文ID：編集時のみ表示 -->
                             <StackPanel x:Name="panel_EditOrderId"
                                         Margin="0,0,0,4"
                                         Visibility="Collapsed">
-                                <TextBlock Text="注文番号"
+                                <TextBlock Text="注文ID"
                                            FontWeight="SemiBold"
                                            FontSize="11"
                                            Foreground="#334155"
@@ -857,7 +857,6 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="注文詳細情報" FontSize="17" FontWeight="Bold" Foreground="#0F172A"/>
-                                <TextBlock x:Name="detail_txt_Header" Text="注文情報および注文詳細テーブル（T_ChumonDetail）の確認" FontSize="11" Foreground="#64748B"/>
                             </StackPanel>
                         </StackPanel>
                         <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="28" Height="28" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CloseDetail_Click">
