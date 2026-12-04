@@ -424,13 +424,16 @@ namespace SalesManagement_SysDev
                     return (false, $"受注ID: {orId} のデータが見つかりません。");
                 }
 
-                // 関連データ（出庫・注文等）が存在するか確認
+                // 関連データ（出庫・注文・入荷・出荷・売上）が存在するか確認
                 bool hasRelated = context.TSyukkos.Any(x => x.OrId == orId) ||
-                                  context.TChumons.Any(x => x.OrId == orId);
+                                  context.TChumons.Any(x => x.OrId == orId) ||
+                                  context.TArrivals.Any(x => x.OrId == orId) ||
+                                  context.TShipments.Any(x => x.OrId == orId) ||
+                                  context.TSales.Any(x => x.OrId == orId);
                 if (hasRelated)
                 {
                     return (false,
-                        "この受注には関連する後続業務データ（出庫・注文など）が存在するため、完全削除できません。\n非表示機能を使用してください。");
+                        "この受注には関連する後続業務データ（注文・出庫・入荷・出荷・売上など）が存在するため、完全削除できません。\n非表示機能を使用してください。");
                 }
 
                 if (order.TOrderDetails != null && order.TOrderDetails.Any())

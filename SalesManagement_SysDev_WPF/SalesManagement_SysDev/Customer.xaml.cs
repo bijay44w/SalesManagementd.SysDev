@@ -215,7 +215,7 @@ namespace SalesManagement_SysDev
         }
 
         // =====================================================================
-        // 更新 / 編集
+        // 更新 / 編集//
         // =====================================================================
         private void btn_EditSelected_Click(object sender, RoutedEventArgs e)
         {

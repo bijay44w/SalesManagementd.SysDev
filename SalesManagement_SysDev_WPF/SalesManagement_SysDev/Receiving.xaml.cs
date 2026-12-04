@@ -194,6 +194,7 @@ namespace SalesManagement_SysDev
             btn_DetailSelected.IsEnabled = hasSelection;
             btn_EditSelected.IsEnabled = hasSelection;
             btn_HideSelected.IsEnabled = hasSelection;
+            btn_DeleteSelected.IsEnabled = hasSelection;
 
             btn_ShelveSelected.IsEnabled =
                 dg_Warehousings.SelectedItem is ReceivingRow selected &&
@@ -635,6 +636,91 @@ namespace SalesManagement_SysDev
             catch (Exception ex)
             {
                 ShowError("入庫情報の非表示に失敗しました。\n" + ex.Message);
+            }
+        }
+
+        private void btn_DeleteSelected_Click(object sender, RoutedEventArgs e)
+        {
+            if (dg_Warehousings.SelectedItem is not ReceivingRow selected)
+            {
+                ShowWarning("削除する入庫情報を一覧から選択してください。");
+                return;
+            }
+
+            var result = MessageBox.Show(
+                $"次の入庫データを完全に削除しますか？\n\n" +
+                $"入庫ID：{selected.WaId}\n" +
+                $"発注ID：{selected.HaId}\n" +
+                $"商品名：{selected.ProductName}\n" +
+                $"入庫数：{selected.WaQuantity} 個\n\n" +
+                "この操作は取り消せません。",
+                "入庫の完全削除確認",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                using var context = new SalesManagementContext();
+                var warehousing = context.TWarehousings
+                    .Include(w => w.TWarehousingDetails)
+                    .FirstOrDefault(w => w.WaId == selected.WaId);
+
+                if (warehousing == null)
+                {
+                    ShowWarning("対象の入庫情報が見つかりません。");
+                    LoadWarehousings();
+                    return;
+                }
+
+                if (warehousing.WaShelfFlag == ShelvedFlag)
+                {
+                    ShowWarning("棚入れ済みの入庫データは在庫に反映されているため、完全削除できません。\n非表示機能を使用してください。");
+                    return;
+                }
+
+                var targetDetail = warehousing.TWarehousingDetails?
+                    .FirstOrDefault(d => d.WaDetailId == selected.WaDetailId);
+
+                if (warehousing.TWarehousingDetails != null && warehousing.TWarehousingDetails.Count > 1 && targetDetail != null)
+                {
+                    context.TWarehousingDetails.Remove(targetDetail);
+                }
+                else
+                {
+                    if (warehousing.TWarehousingDetails != null && warehousing.TWarehousingDetails.Any())
+                    {
+                        context.TWarehousingDetails.RemoveRange(warehousing.TWarehousingDetails);
+                    }
+                    context.TWarehousings.Remove(warehousing);
+                }
+
+                context.SaveChanges();
+
+                ShowInfo($"入庫ID「{selected.WaId}」（商品：{selected.ProductName}）を削除しました。");
+
+                if (txt_SearchWaId.Text.Trim() == selected.WaId.ToString())
+                {
+                    _isSelectingRow = true;
+                    try
+                    {
+                        txt_SearchWaId.Clear();
+                        txt_SearchHaId.Clear();
+                        txt_SearchProductName.Clear();
+                    }
+                    finally
+                    {
+                        _isSelectingRow = false;
+                    }
+                }
+
+                LoadWarehousings();
+            }
+            catch (Exception ex)
+            {
+                ShowError("入庫情報の削除に失敗しました。\n" + ex.Message);
             }
         }
 

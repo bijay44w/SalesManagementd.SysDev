@@ -411,6 +411,25 @@ namespace SalesManagement_SysDev
             MessageBox.Show(message, "削除完了",
                 MessageBoxButton.OK, MessageBoxImage.Information);
 
+            if (txt_SearchOrId.Text.Trim() == selected.OrId.ToString())
+            {
+                _isSelectingRow = true;
+                try
+                {
+                    txt_SearchOrId.Clear();
+                    txt_SearchClName.Clear();
+                    cmb_SearchOffice.SelectedIndex = 0;
+                    txt_SearchEmName.Clear();
+                    dp_SearchDateFrom.SelectedDate = null;
+                    dp_SearchDateTo.SelectedDate = null;
+                    cmb_SearchState.SelectedIndex = 0;
+                }
+                finally
+                {
+                    _isSelectingRow = false;
+                }
+            }
+
             ExecuteSearch();
         }
 
