@@ -16,6 +16,7 @@ namespace SalesManagement_SysDev
         private List<MEmployee> _employees = new();
         private List<MProduct> _products = new();
         private int _selectedOrderIdForHide = 0;
+        private bool _isSelectingRow = false;
 
         public Order()
         {
@@ -128,11 +129,13 @@ namespace SalesManagement_SysDev
 
         private void chk_IncludeHidden_Click(object sender, RoutedEventArgs e)
         {
+            if (_isSelectingRow) return;
             ExecuteSearch();
         }
 
         private void cmb_Filter_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_isSelectingRow) return;
             if (IsLoaded)
             {
                 ExecuteSearch();
@@ -141,6 +144,7 @@ namespace SalesManagement_SysDev
 
         private void dp_Filter_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_isSelectingRow) return;
             if (IsLoaded)
             {
                 ExecuteSearch();
@@ -158,6 +162,33 @@ namespace SalesManagement_SysDev
         private void dg_Orders_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateActionButtonsState();
+
+            if (dg_Orders.SelectedItem is OrderDisplayModel selected)
+            {
+                _isSelectingRow = true;
+                try
+                {
+                    txt_SearchOrId.Text = selected.OrId.ToString();
+                    txt_SearchClName.Text = selected.ClName;
+                    cmb_SearchOffice.SelectedValue = selected.SoId;
+                    txt_SearchEmName.Text = selected.EmName;
+                    dp_SearchDateFrom.SelectedDate = selected.OrDate;
+                    dp_SearchDateTo.SelectedDate = selected.OrDate;
+
+                    if (selected.OrStateFlag == 1)
+                        cmb_SearchState.SelectedIndex = 2; // 確定済
+                    else if (selected.OrStateFlag == 0)
+                        cmb_SearchState.SelectedIndex = 1; // 未確定
+                    else
+                        cmb_SearchState.SelectedIndex = 0; // すべて
+
+                    chk_IncludeHidden.IsChecked = selected.OrFlag == 2;
+                }
+                finally
+                {
+                    _isSelectingRow = false;
+                }
+            }
         }
 
         private void dg_Orders_MouseDoubleClick(object sender, MouseButtonEventArgs e)

@@ -461,6 +461,7 @@ namespace SalesManagement_SysDev
     {
         private readonly ArrivalService _service = new();
         private List<ArrivalDisplayModel> _cachedList = new();
+        private bool _isSelectingRow = false;
 
         public Arrival()
         {
@@ -544,7 +545,11 @@ namespace SalesManagement_SysDev
             if (e.Key == Key.Enter) ExecuteSearch();
         }
 
-        private void chk_IncludeHidden_Click(object sender, RoutedEventArgs e) => ExecuteSearch();
+        private void chk_IncludeHidden_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isSelectingRow) return;
+            ExecuteSearch();
+        }
 
         // =====================================================================
         // DataGrid イベント
@@ -658,7 +663,48 @@ namespace SalesManagement_SysDev
         }
 
         private void dg_Arrivals_SelectionChanged(object sender, SelectionChangedEventArgs e)
-            => UpdateActionButtonState();
+        {
+            UpdateActionButtonState();
+
+            if (dg_Arrivals.SelectedItem is ArrivalDisplayModel selected)
+            {
+                _isSelectingRow = true;
+                try
+                {
+                    txt_SearchArId.Text = selected.ArId.ToString();
+                    txt_SearchPrId.Text = selected.PrId?.ToString() ?? string.Empty;
+                    txt_SearchPrName.Text = selected.PrName ?? string.Empty;
+
+                    if (!string.IsNullOrEmpty(selected.MaName))
+                    {
+                        foreach (var item in cmb_SearchMaker.Items)
+                        {
+                            if (item is MMaker m && m.MaName == selected.MaName)
+                            {
+                                cmb_SearchMaker.SelectedItem = item;
+                                break;
+                            }
+                        }
+                    }
+
+                    dp_SearchDateFrom.SelectedDate = selected.ArDate;
+                    dp_SearchDateTo.SelectedDate = selected.ArDate;
+
+                    if (selected.ArStateFlag == 1)
+                        cmb_SearchStatus.SelectedIndex = 2; // 検品済
+                    else if (selected.ArStateFlag == 0)
+                        cmb_SearchStatus.SelectedIndex = 1; // 未検品
+                    else
+                        cmb_SearchStatus.SelectedIndex = 0; // すべて
+
+                    chk_IncludeHidden.IsChecked = selected.ArFlag == 2;
+                }
+                finally
+                {
+                    _isSelectingRow = false;
+                }
+            }
+        }
 
         private void dg_Arrivals_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {

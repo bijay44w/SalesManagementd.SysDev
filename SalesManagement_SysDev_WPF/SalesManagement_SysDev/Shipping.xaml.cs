@@ -22,6 +22,7 @@ namespace SalesManagement_SysDev
         private bool _loadingCombo;
         private int? _editingSyId;
         private int? _editingSyDetailId;
+        private bool _isSelectingRow = false;
 
         public Shipping()
         {
@@ -98,6 +99,22 @@ namespace SalesManagement_SysDev
         private void dg_Syukkos_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateActionButtonsState();
+
+            if (dg_Syukkos.SelectedItem is ShippingRow selected)
+            {
+                _isSelectingRow = true;
+                try
+                {
+                    txt_SearchSyId.Text = selected.SyId.ToString();
+                    txt_SearchOrId.Text = selected.OrId.ToString();
+                    txt_SearchProductName.Text = selected.ProductName;
+                    chk_IncludeHidden.IsChecked = selected.SyFlag == HiddenFlag;
+                }
+                finally
+                {
+                    _isSelectingRow = false;
+                }
+            }
         }
 
         private void dg_Syukkos_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -177,18 +194,21 @@ namespace SalesManagement_SysDev
         private void chk_IncludeHidden_Checked(
             object sender, RoutedEventArgs e)
         {
+            if (_isSelectingRow) return;
             LoadShippings();
         }
 
         private void chk_IncludeHidden_Unchecked(
             object sender, RoutedEventArgs e)
         {
+            if (_isSelectingRow) return;
             LoadShippings();
         }
 
         private void txt_SearchSyId_TextChanged(
             object sender, TextChangedEventArgs e)
         {
+            if (_isSelectingRow) return;
             if (txt_SearchOrId.Text != txt_SearchSyId.Text)
             {
                 txt_SearchOrId.Text = txt_SearchSyId.Text;

@@ -21,6 +21,7 @@ namespace SalesManagement_SysDev
         private bool _loadingCombo;
         private int? _editingWaId;
         private int? _editingWaDetailId;
+        private bool _isSelectingRow = false;
 
         public Receiving()
         {
@@ -92,6 +93,7 @@ namespace SalesManagement_SysDev
         private void txt_SearchWaId_TextChanged(
             object sender, TextChangedEventArgs e)
         {
+            if (_isSelectingRow) return;
             if (txt_SearchHaId.Text != txt_SearchWaId.Text)
             {
                 txt_SearchHaId.Text = txt_SearchWaId.Text;
@@ -102,12 +104,14 @@ namespace SalesManagement_SysDev
         private void chk_IncludeHidden_Checked(
             object sender, RoutedEventArgs e)
         {
+            if (_isSelectingRow) return;
             LoadWarehousings();
         }
 
         private void chk_IncludeHidden_Unchecked(
             object sender, RoutedEventArgs e)
         {
+            if (_isSelectingRow) return;
             LoadWarehousings();
         }
 
@@ -200,6 +204,22 @@ namespace SalesManagement_SysDev
         private void dg_Warehousings_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateActionButtonsState();
+
+            if (dg_Warehousings.SelectedItem is ReceivingRow selected)
+            {
+                _isSelectingRow = true;
+                try
+                {
+                    txt_SearchWaId.Text = selected.WaId.ToString();
+                    txt_SearchHaId.Text = selected.HaId.ToString();
+                    txt_SearchProductName.Text = selected.ProductName;
+                    chk_IncludeHidden.IsChecked = selected.WaFlag == HiddenFlag;
+                }
+                finally
+                {
+                    _isSelectingRow = false;
+                }
+            }
         }
 
         private void dg_Warehousings_MouseDoubleClick(object sender, MouseButtonEventArgs e)

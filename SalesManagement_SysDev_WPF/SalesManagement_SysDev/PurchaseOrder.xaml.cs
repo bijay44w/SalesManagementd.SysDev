@@ -1638,6 +1638,26 @@ namespace SalesManagement_SysDev
             // 発注日
             dp_MainOrderDate.SelectedDate = selectedOrder.OrderDate;
 
+            // 発注状態
+            bool statusMatched = false;
+            foreach (ComboBoxItem item in cmb_MainOrderStatus.Items)
+            {
+                if (item.Content?.ToString() == selectedOrder.OrderStatus)
+                {
+                    cmb_MainOrderStatus.SelectedItem = item;
+                    statusMatched = true;
+                    break;
+                }
+            }
+            if (!statusMatched && cmb_MainOrderStatus.Items.Count > 0)
+            {
+                cmb_MainOrderStatus.SelectedIndex = 0;
+            }
+
+            // 非表示・入庫済み
+            chk_MainIncludeHidden.IsChecked = selectedOrder.ManagementFlag == 2;
+            chk_MainIncludeReceived.IsChecked = selectedOrder.WarehouseReceivedFlag == 1;
+
             UpdateSelectionButtons();
         }
 
@@ -1847,7 +1867,7 @@ namespace SalesManagement_SysDev
     }
 
     // =============================================
-    // 入庫情報
+    // 入庫情報//
     // =============================================
 
     public class ReceivingItem
