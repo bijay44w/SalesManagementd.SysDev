@@ -63,8 +63,8 @@
         </Grid.RowDefinitions>
 
         <!-- 0. ヘッダー：Customer.xamlと同じ構成 -->
-        <Border Grid.Row="0" Background="#004D40" Padding="16,8"
-                BorderBrush="#00332C" BorderThickness="0,0,0,2">
+        <Border Grid.Row="0" Background="#FFFFFF" Padding="16,8"
+              BorderBrush="#E2E8F0" BorderThickness="0,0,0,2">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

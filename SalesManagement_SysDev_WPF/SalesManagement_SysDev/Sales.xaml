@@ -226,15 +226,15 @@
                 </DataGrid.ColumnHeaderStyle>
 
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="売上ID" Binding="{Binding SaId}" Width="75" />
-                    <DataGridTextColumn Header="顧客名" Binding="{Binding ClName}" Width="160" />
-                    <DataGridTextColumn Header="所属営業所" Binding="{Binding SoName}" Width="140" />
-                    <DataGridTextColumn Header="担当社員" Binding="{Binding EmName}" Width="120" />
-                    <DataGridTextColumn Header="受注ID" Binding="{Binding OrId}" Width="75" />
-                    <DataGridTextColumn Header="売上日" Binding="{Binding SaDateFormatted}" Width="110" />
-                    <DataGridTextColumn Header="合計金額" Binding="{Binding TotalAmountFormatted}" Width="120" />
-                    <DataGridTextColumn Header="明細品目数" Binding="{Binding DetailCount}" Width="90" />
-                    <DataGridTextColumn Header="状態" Binding="{Binding FlagFormatted}" Width="80" />
+                    <DataGridTextColumn Header="売上ID" Binding="{Binding SaId}" Width="0.9*" />
+                    <DataGridTextColumn Header="顧客名" Binding="{Binding ClName}" Width="1.5*" />
+                    <DataGridTextColumn Header="所属営業所" Binding="{Binding SoName}" Width="1.4*" />
+                    <DataGridTextColumn Header="担当社員" Binding="{Binding EmName}" Width="1.3*" />
+                    <DataGridTextColumn Header="受注ID" Binding="{Binding OrId}" Width="0.9*" />
+                    <DataGridTextColumn Header="売上日" Binding="{Binding SaDateFormatted}" Width="1.2*" />
+                    <DataGridTextColumn Header="合計金額" Binding="{Binding TotalAmountFormatted}" Width="1.5*" />
+                    <DataGridTextColumn Header="明細品目数" Binding="{Binding DetailCount}" Width="1.1*" />
+                    <DataGridTextColumn Header="状態" Binding="{Binding FlagFormatted}" Width="1.0*" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

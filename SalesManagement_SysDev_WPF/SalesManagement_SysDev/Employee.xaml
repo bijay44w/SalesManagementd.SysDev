@@ -218,13 +218,13 @@
                 </DataGrid.ColumnHeaderStyle>
 
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="社員ID" Binding="{Binding EmId}" Width="80" />
-                    <DataGridTextColumn Header="社員名" Binding="{Binding EmName}" Width="150" />
-                    <DataGridTextColumn Header="所属営業所" Binding="{Binding SoName}" Width="140" />
-                    <DataGridTextColumn Header="役職" Binding="{Binding PoName}" Width="110" />
-                    <DataGridTextColumn Header="入社年月日" Binding="{Binding HiredateFormatted}" Width="120" />
-                    <DataGridTextColumn Header="電話番号" Binding="{Binding EmPhone}" Width="140" />
-                    <DataGridTextColumn Header="状態" Binding="{Binding FlagFormatted}" Width="90" />
+                    <DataGridTextColumn Header="社員ID" Binding="{Binding EmId}" Width="0.9*" />
+                    <DataGridTextColumn Header="社員名" Binding="{Binding EmName}" Width="1.5*" />
+                    <DataGridTextColumn Header="所属営業所" Binding="{Binding SoName}" Width="1.5*" />
+                    <DataGridTextColumn Header="役職" Binding="{Binding PoName}" Width="1.1*" />
+                    <DataGridTextColumn Header="入社年月日" Binding="{Binding HiredateFormatted}" Width="1.4*" />
+                    <DataGridTextColumn Header="電話番号" Binding="{Binding EmPhone}" Width="1.5*" />
+                    <DataGridTextColumn Header="状態" Binding="{Binding FlagFormatted}" Width="1.0*" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>
