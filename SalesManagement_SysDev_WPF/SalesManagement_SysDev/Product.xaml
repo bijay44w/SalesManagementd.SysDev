@@ -231,18 +231,17 @@
                 </DataGrid.ColumnHeaderStyle>
 
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="商品ID" Binding="{Binding PrId}" Width="70" />
-                    <DataGridTextColumn Header="商品名" Binding="{Binding PrName}" Width="180" />
-                    <DataGridTextColumn Header="メーカー" Binding="{Binding MaName}" Width="120" />
-                    <DataGridTextColumn Header="小分類" Binding="{Binding ScName}" Width="110" />
-                    <DataGridTextColumn Header="定価" Binding="{Binding PriceFormatted}" Width="100" />
-                    <DataGridTextColumn Header="安全在庫" Binding="{Binding PrSafetyStock}" Width="80" />
-                    <DataGridTextColumn Header="型番" Binding="{Binding PrModelNumber}" Width="110" />
-                    <DataGridTextColumn Header="色" Binding="{Binding PrColor}" Width="80" />
-                    <DataGridTextColumn Header="発売日" Binding="{Binding ReleaseDateFormatted}" Width="100" />
-                    <DataGridTextColumn Header="在庫数" Binding="{Binding StockFormatted}" Width="90" />
-                    <DataGridTextColumn Header="状態" Binding="{Binding FlagFormatted}" Width="90" />
-                    <DataGridTextColumn Header="備考 / 非表示理由" Binding="{Binding PrHidden}" Width="*" />
+                    <DataGridTextColumn Header="商品ID" Binding="{Binding PrId}" Width="0.8*" />
+                    <DataGridTextColumn Header="商品名" Binding="{Binding PrName}" Width="1.6*" />
+                    <DataGridTextColumn Header="メーカー" Binding="{Binding MaName}" Width="1.2*" />
+                    <DataGridTextColumn Header="小分類" Binding="{Binding ScName}" Width="1.1*" />
+                    <DataGridTextColumn Header="定価" Binding="{Binding PriceFormatted}" Width="1.2*" />
+                    <DataGridTextColumn Header="安全在庫" Binding="{Binding PrSafetyStock}" Width="1.0*" />
+                    <DataGridTextColumn Header="型番" Binding="{Binding PrModelNumber}" Width="1.2*" />
+                    <DataGridTextColumn Header="色" Binding="{Binding PrColor}" Width="0.9*" />
+                    <DataGridTextColumn Header="発売日" Binding="{Binding ReleaseDateFormatted}" Width="1.2*" />
+                    <DataGridTextColumn Header="在庫数" Binding="{Binding StockFormatted}" Width="1.0*" />
+                    <DataGridTextColumn Header="状態" Binding="{Binding FlagFormatted}" Width="1.0*" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

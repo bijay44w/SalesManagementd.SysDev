@@ -184,7 +184,7 @@ namespace SalesManagement_SysDev
                     .Select(ToDisplayModel)
                     .ToList();
 
-                // 注文番号検索
+                // 注文ID検索
                 string orderId =
                     txt_SearchOrderId.Text.Trim();
 
@@ -444,7 +444,7 @@ namespace SalesManagement_SysDev
         {
             if (row == null) return;
 
-            detail_txt_OrderId.Text = $"注文番号 / 受注ID: {row.OrderId}";
+            detail_txt_OrderId.Text = $"注文ID : {row.OrderId}";
             detail_txt_Customer.Text = $"顧客名: {row.CustomerName}";
             detail_txt_Date.Text = $"注文日: {row.OrderDate:yyyy/MM/dd}";
             detail_txt_Status.Text = $"状態: {row.OrderStatus} ({row.FlagFormatted})";
@@ -471,7 +471,7 @@ namespace SalesManagement_SysDev
 
                 if (chumon != null && chumon.TChumonDetails.Count > 0)
                 {
-                    detail_txt_OrderId.Text = $"注文ID: {chumon.ChId} (受注ID: {chumon.OrId})";
+                    detail_txt_OrderId.Text = $"注文ID: {chumon.ChId}（受注ID: {chumon.OrId}）";
                     foreach (var d in chumon.TChumonDetails)
                     {
                         detailList.Add(new ChumonDetailDisplayModel
@@ -965,7 +965,7 @@ namespace SalesManagement_SysDev
                     if (!_editingOrderId.HasValue)
                     {
                         ShowEditError(
-                            "編集対象の注文番号がありません。");
+                            "編集対象の注文IDがありません。");
 
                         return;
                     }
@@ -1021,7 +1021,7 @@ namespace SalesManagement_SysDev
                     transaction.Commit();
 
                     MessageBox.Show(
-                        $"注文を登録しました。\n注文番号：ORD{newOrder.OrId:0000}",
+                        $"注文を登録しました。\n注文ID：ORD{newOrder.OrId:0000}",
                         "登録完了",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
@@ -1112,7 +1112,7 @@ namespace SalesManagement_SysDev
             }
 
             var result = MessageBox.Show(
-                $"注文番号「{_selectedOrder.OrderId}」を非表示にしますか？",
+                $"注文ID「{_selectedOrder.OrderId}」を非表示にしますか？",
                 "非表示確認",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
@@ -1181,7 +1181,7 @@ namespace SalesManagement_SysDev
 
             var result = MessageBox.Show(
                 $"次の注文データを完全に削除しますか？\n\n" +
-                $"注文番号：{_selectedOrder.OrderId}\n" +
+                $"注文ID：{_selectedOrder.OrderId}\n" +
                 $"顧客名：{_selectedOrder.CustomerName}\n" +
                 $"商品名：{_selectedOrder.ProductName}\n" +
                 $"合計金額：{_selectedOrder.TotalAmount:N0} 円\n\n" +
@@ -1271,7 +1271,7 @@ namespace SalesManagement_SysDev
             }
 
             var result = MessageBox.Show(
-                $"注文番号「{selected.OrderId}」を確定します。\n\n" +
+                $"注文ID「{selected.OrderId}」を確定します。\n\n" +
                 "在庫を減算し、出荷管理にデータを登録します。\n" +
                 "よろしいですか？",
                 "注文確定確認",
@@ -1472,7 +1472,7 @@ namespace SalesManagement_SysDev
                 transaction.Commit();
 
                 MessageBox.Show(
-                    $"注文番号「ORD{order.OrId:0000}」を確定しました。\n\n" +
+                    $"注文ID「ORD{order.OrId:0000}」を確定しました。\n\n" +
                     "・全商品の在庫を減算しました。\n" +
                     "・出荷管理にデータを登録しました。\n" +
                     "・注文状態を確定済みに変更しました。",

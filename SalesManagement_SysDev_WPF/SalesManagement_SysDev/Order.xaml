@@ -230,16 +230,16 @@
                 </DataGrid.ColumnHeaderStyle>
 
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="受注ID" Binding="{Binding OrId}" Width="75" />
-                    <DataGridTextColumn Header="顧客名" Binding="{Binding ClName}" Width="160" />
-                    <DataGridTextColumn Header="顧客担当者" Binding="{Binding ClCharge}" Width="110" />
-                    <DataGridTextColumn Header="所属営業所" Binding="{Binding SoName}" Width="130" />
-                    <DataGridTextColumn Header="担当社員" Binding="{Binding EmName}" Width="110" />
-                    <DataGridTextColumn Header="受注日" Binding="{Binding OrDateFormatted}" Width="110" />
-                    <DataGridTextColumn Header="合計金額" Binding="{Binding TotalAmountFormatted}" Width="120" />
-                    <DataGridTextColumn Header="品目数" Binding="{Binding DetailCount}" Width="70" />
-                    <DataGridTextColumn Header="確定状態" Binding="{Binding StateFormatted}" Width="85" />
-                    <DataGridTextColumn Header="状態" Binding="{Binding FlagFormatted}" Width="80" />
+                    <DataGridTextColumn Header="受注ID" Binding="{Binding OrId}" Width="0.8*" />
+                    <DataGridTextColumn Header="顧客名" Binding="{Binding ClName}" Width="1.5*" />
+                    <DataGridTextColumn Header="顧客担当者" Binding="{Binding ClCharge}" Width="1.2*" />
+                    <DataGridTextColumn Header="所属営業所" Binding="{Binding SoName}" Width="1.4*" />
+                    <DataGridTextColumn Header="担当社員" Binding="{Binding EmName}" Width="1.2*" />
+                    <DataGridTextColumn Header="受注日" Binding="{Binding OrDateFormatted}" Width="1.2*" />
+                    <DataGridTextColumn Header="合計金額" Binding="{Binding TotalAmountFormatted}" Width="1.5*" />
+                    <DataGridTextColumn Header="品目数" Binding="{Binding DetailCount}" Width="0.9*" />
+                    <DataGridTextColumn Header="確定状態" Binding="{Binding StateFormatted}" Width="1.1*" />
+                    <DataGridTextColumn Header="状態" Binding="{Binding FlagFormatted}" Width="0.9*" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

@@ -292,7 +292,7 @@
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Grid.Column="0"
-                               Text="発注番号:"
+                               Text="発注ID:"
                                Style="{StaticResource SearchLabelStyle}"/>
 
                     <TextBox x:Name="txt_MainOrderId"
@@ -475,34 +475,36 @@
                           Style="{StaticResource PurchaseDataGridStyle}"
                           SelectionChanged="dg_MainOrders_SelectionChanged"
                           MouseDoubleClick="dg_MainOrders_MouseDoubleClick"
-                          Visibility="Visible">
+                          Visibility="Visible"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch"
+                          ColumnWidth="*">
 
                     <DataGrid.Columns>
 
-                        <DataGridTextColumn Header="発注番号"
+                        <DataGridTextColumn Header="発注ID"
                                             Binding="{Binding OrderId}"
-                                            Width="140"/>
+                                            Width="*"/>
 
                         <DataGridTextColumn Header="仕入先名"
                                             Binding="{Binding SupplierName}"
-                                            Width="*"
-                                            MinWidth="160"/>
+                                            Width="*"/>
 
                         <DataGridTextColumn Header="発注日"
                                             Binding="{Binding OrderDate, StringFormat={}{0:yyyy/MM/dd}}"
-                                            Width="130"/>
+                                            Width="*"/>
 
                         <DataGridTextColumn Header="合計金額"
                                             Binding="{Binding TotalAmount, StringFormat={}{0:N0} 円}"
-                                            Width="150"/>
+                                            Width="*"/>
 
                         <DataGridTextColumn Header="発注状態"
                                             Binding="{Binding OrderStatus}"
-                                            Width="130"/>
+                                            Width="*"/>
 
                         <DataGridTextColumn Header="入庫状況"
                                             Binding="{Binding WarehouseReceivedText}"
-                                            Width="120"/>
+                                            Width="*"/>
 
                     </DataGrid.Columns>
                 </DataGrid>
@@ -518,7 +520,7 @@
                                             Binding="{Binding ReceivingId}"
                                             Width="130"/>
 
-                        <DataGridTextColumn Header="発注番号"
+                        <DataGridTextColumn Header="発注ID"
                                             Binding="{Binding OrderId}"
                                             Width="130"/>
 
@@ -916,7 +918,6 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="発注詳細情報" FontSize="17" FontWeight="Bold" Foreground="#0F172A"/>
-                                <TextBlock x:Name="detail_txt_Header" Text="発注情報および発注詳細テーブル（T_HattyuDetail）の確認" FontSize="11" Foreground="#64748B"/>
                             </StackPanel>
                         </StackPanel>
                         <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="28" Height="28" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CloseDetail_Click">
@@ -939,7 +940,7 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" x:Name="detail_txt_OrderId" Text="発注番号: -" FontWeight="Bold" Foreground="#1E3A5F"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" x:Name="detail_txt_OrderId" Text="発注ID: -" FontWeight="Bold" Foreground="#1E3A5F"/>
                             <TextBlock Grid.Row="0" Grid.Column="1" x:Name="detail_txt_Supplier" Text="仕入先: -" FontWeight="Bold" Foreground="#1E3A5F"/>
 
                             <TextBlock Grid.Row="2" Grid.Column="0" x:Name="detail_txt_Date" Text="発注日: -" Foreground="#475569"/>
