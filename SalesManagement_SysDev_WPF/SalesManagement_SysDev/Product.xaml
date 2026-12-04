@@ -503,7 +503,7 @@
                                 </ComboBox>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                <TextBlock Text="非表示理由 (フラグ2時)" FontSize="12" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,4" />
+                                <TextBlock Text="非表示理由" FontSize="12" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,4" />
                                 <TextBox x:Name="upd_txt_PrHidden" Height="36" Padding="8,0" VerticalContentAlignment="Center" BorderBrush="#CBD5E1" />
                             </StackPanel>
                         </Grid>

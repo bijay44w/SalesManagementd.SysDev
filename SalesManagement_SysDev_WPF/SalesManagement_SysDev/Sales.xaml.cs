@@ -65,7 +65,7 @@ namespace SalesManagement_SysDev
             var orderDisplayList = _orders.Select(o => new
             {
                 OrId = o.OrId,
-                DisplayText = $"受注 #{o.OrId} (顧客ID: {o.ClId})"
+                DisplayText = $"受注: {o.OrId} (顧客ID: {o.ClId})"
             }).ToList();
             reg_cmb_Order.ItemsSource = orderDisplayList;
             reg_cmb_Order.DisplayMemberPath = "DisplayText";
