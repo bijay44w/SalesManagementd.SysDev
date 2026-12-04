@@ -52,7 +52,7 @@ namespace SalesManagement_SysDev
     public class StockService
     {
         // =====================================================================
-        // 5.1 在庫更新機能
+        // 5.1 在庫更新機能//
         // • 在庫テーブルにある商品情報を更新する。
         // =====================================================================
         public (bool Success, string Message) UpdateStock(int stId, int newQuantity, int flag = 0)
