@@ -335,7 +335,7 @@
                     <DropShadowEffect Color="#000000" Opacity="0.2" BlurRadius="20" ShadowDepth="6" Direction="270" />
                 </Border.Effect>
                 <StackPanel>
-                    <TextBlock Text="顧客非表示設定 (論理削除)" FontSize="18" FontWeight="Bold" Foreground="#DC2626" Margin="0,0,0,12" />
+                    <TextBlock Text="顧客非表示設定" FontSize="18" FontWeight="Bold" Foreground="#DC2626" Margin="0,0,0,12" />
                     <TextBlock x:Name="hide_txt_TargetInfo" Text="顧客: -" FontSize="14" Foreground="#1E293B" Margin="0,0,0,12" FontWeight="SemiBold" />
 
                     <TextBlock Text="非表示理由" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,4" />

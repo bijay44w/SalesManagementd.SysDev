@@ -442,7 +442,6 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="受注非表示設定" FontSize="17" FontWeight="Bold" Foreground="#0F172A" />
-                                <TextBlock Text="対象の受注情報を非表示（論理削除）にします。" FontSize="11" Foreground="#64748B" />
                             </StackPanel>
                         </StackPanel>
                         <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="28" Height="28" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CancelHide_Click">

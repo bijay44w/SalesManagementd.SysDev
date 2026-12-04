@@ -204,12 +204,6 @@ namespace SalesManagement_SysDev
             OpenInventoryRegister();
         }
 
-        private void btn_MainNewProduct_Click(
-            object sender, RoutedEventArgs e)
-        {
-            OpenInventoryCreateProduct();
-        }
-
         private void btn_MainEditSelected_Click(
             object sender, RoutedEventArgs e)
         {
