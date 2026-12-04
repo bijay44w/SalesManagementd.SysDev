@@ -370,6 +370,31 @@ namespace SalesManagement_SysDev
             _selectedOrder =
                 dg_Orders.SelectedItem as OrderManagementRowModel;
 
+            if (_selectedOrder != null)
+            {
+                txt_SearchOrderId.Text = _selectedOrder.OrderId;
+                txt_SearchCustomerName.Text = _selectedOrder.CustomerName;
+                dp_SearchStartDate.SelectedDate = _selectedOrder.OrderDate;
+                dp_SearchEndDate.SelectedDate = _selectedOrder.OrderDate;
+
+                bool matched = false;
+                foreach (ComboBoxItem item in cmb_SearchStatus.Items)
+                {
+                    if (item.Content?.ToString() == _selectedOrder.OrderStatus)
+                    {
+                        cmb_SearchStatus.SelectedItem = item;
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched && cmb_SearchStatus.Items.Count > 0)
+                {
+                    cmb_SearchStatus.SelectedIndex = 0;
+                }
+
+                chk_IncludeHidden.IsChecked = _selectedOrder.ManagementFlag == 2;
+            }
+
             UpdateActionButtonsState();
         }
 

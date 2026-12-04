@@ -17,6 +17,7 @@ namespace SalesManagement_SysDev
         private List<MProduct> _products = new();
         private List<TOrder> _orders = new();
         private int _selectedSaleIdForHide = 0;
+        private bool _isSelectingRow = false;
 
         public Sales()
         {
@@ -140,11 +141,13 @@ namespace SalesManagement_SysDev
 
         private void chk_IncludeHidden_Click(object sender, RoutedEventArgs e)
         {
+            if (_isSelectingRow) return;
             ExecuteSearch();
         }
 
         private void cmb_Filter_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_isSelectingRow) return;
             if (IsLoaded)
             {
                 ExecuteSearch();
@@ -153,6 +156,7 @@ namespace SalesManagement_SysDev
 
         private void dp_Filter_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_isSelectingRow) return;
             if (IsLoaded)
             {
                 ExecuteSearch();
@@ -170,6 +174,26 @@ namespace SalesManagement_SysDev
         private void dg_Sales_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateActionButtonsState();
+
+            if (dg_Sales.SelectedItem is SaleDisplayModel selected)
+            {
+                _isSelectingRow = true;
+                try
+                {
+                    txt_SearchSaId.Text = selected.SaId.ToString();
+                    txt_SearchClName.Text = selected.ClName;
+                    cmb_SearchOffice.SelectedValue = selected.SoId;
+                    txt_SearchEmName.Text = selected.EmName;
+                    txt_SearchOrId.Text = selected.OrId.ToString();
+                    dp_SearchDateFrom.SelectedDate = selected.SaDate;
+                    dp_SearchDateTo.SelectedDate = selected.SaDate;
+                    chk_IncludeHidden.IsChecked = selected.SaFlag == 2;
+                }
+                finally
+                {
+                    _isSelectingRow = false;
+                }
+            }
         }
 
         private void dg_Sales_MouseDoubleClick(object sender, MouseButtonEventArgs e)

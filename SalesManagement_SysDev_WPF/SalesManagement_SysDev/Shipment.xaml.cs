@@ -15,6 +15,7 @@ namespace SalesManagement_SysDev
         private readonly ShipmentService _shipmentService = new ShipmentService();
         private List<ShipmentDisplayModel> _currentList = new List<ShipmentDisplayModel>();
         private List<TOrder> _cachedOrders = new List<TOrder>();
+        private bool _isSelectingRow = false;
 
         public Shipment()
         {
@@ -147,17 +148,54 @@ namespace SalesManagement_SysDev
 
         private void cmb_Filter_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_isSelectingRow) return;
             if (IsLoaded) ExecuteSearch();
         }
 
         private void dp_Filter_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_isSelectingRow) return;
             if (IsLoaded) ExecuteSearch();
         }
 
-        private void chk_IncludeHidden_Click(object sender, RoutedEventArgs e) => ExecuteSearch();
+        private void chk_IncludeHidden_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isSelectingRow) return;
+            ExecuteSearch();
+        }
 
-        private void dg_Shipments_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateToolbarButtons();
+        private void dg_Shipments_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateToolbarButtons();
+
+            if (dg_Shipments.SelectedItem is ShipmentDisplayModel selected)
+            {
+                _isSelectingRow = true;
+                try
+                {
+                    txt_SearchShId.Text = selected.ShId.ToString();
+                    txt_SearchOrId.Text = selected.OrId.ToString();
+                    txt_SearchClName.Text = selected.ClName;
+                    cmb_SearchOffice.SelectedValue = selected.SoId;
+                    txt_SearchEmName.Text = selected.EmName;
+
+                    if (selected.ShStateFlag == 1)
+                        cmb_SearchState.SelectedIndex = 2; // 確定済
+                    else if (selected.ShStateFlag == 0)
+                        cmb_SearchState.SelectedIndex = 1; // 未確定
+                    else
+                        cmb_SearchState.SelectedIndex = 0; // すべて
+
+                    dp_SearchDateFrom.SelectedDate = selected.ShFinishDate;
+                    dp_SearchDateTo.SelectedDate = selected.ShFinishDate;
+                    chk_IncludeHidden.IsChecked = selected.ShFlag == 2;
+                }
+                finally
+                {
+                    _isSelectingRow = false;
+                }
+            }
+        }
 
         private void dg_Shipments_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
