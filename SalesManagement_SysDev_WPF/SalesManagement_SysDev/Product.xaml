@@ -264,8 +264,7 @@
                                     <TextBlock Text="+" FontSize="24" Foreground="#2563EB" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" />
                                 </Border>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="1.1 商品登録" FontSize="18" FontWeight="Bold" Foreground="#1E293B" />
-                                    <TextBlock Text="商品テーブルへ登録し、在庫テーブルへ初期在庫数0を作成します。" FontSize="11" Foreground="#64748B" />
+                                    <TextBlock Text="商品登録" FontSize="18" FontWeight="Bold" Foreground="#1E293B" />
                                 </StackPanel>
                             </StackPanel>
                             <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="32" Height="32" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CloseProductRegister_Click">
@@ -541,9 +540,8 @@
                                 <TextBlock Text="⊘" FontSize="22" Foreground="#DC2626" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="4.5 商品非表示 (フラグ)" FontSize="18" FontWeight="Bold" Foreground="#1E293B" />
-                                <TextBlock Text="選択された項目の商品管理フラグを 0 から 2 に更新します。" FontSize="11" Foreground="#64748B" />
-                            </StackPanel>
+                                <TextBlock Text="商品非表示" FontSize="18" FontWeight="Bold" Foreground="#1E293B" />
+                                </StackPanel>
                         </StackPanel>
                         <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="32" Height="32" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CloseProductHide_Click">
                             <TextBlock Text="✕" FontSize="14" FontWeight="Bold" Foreground="#64748B" HorizontalAlignment="Center" VerticalAlignment="Center" />
