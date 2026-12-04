@@ -683,15 +683,41 @@ namespace SalesManagement_SysDev
                     return;
                 }
 
-                if (syukko.TSyukkoDetails != null && syukko.TSyukkoDetails.Any())
+                var targetDetail = syukko.TSyukkoDetails?
+                    .FirstOrDefault(d => d.SyDetailId == selected.SyDetailId);
+
+                if (syukko.TSyukkoDetails != null && syukko.TSyukkoDetails.Count > 1 && targetDetail != null)
                 {
-                    context.TSyukkoDetails.RemoveRange(syukko.TSyukkoDetails);
+                    context.TSyukkoDetails.Remove(targetDetail);
+                }
+                else
+                {
+                    if (syukko.TSyukkoDetails != null && syukko.TSyukkoDetails.Any())
+                    {
+                        context.TSyukkoDetails.RemoveRange(syukko.TSyukkoDetails);
+                    }
+                    context.TSyukkos.Remove(syukko);
                 }
 
-                context.TSyukkos.Remove(syukko);
                 context.SaveChanges();
 
-                ShowInfo($"出庫ID「{selected.SyId}」を完全に削除しました。");
+                ShowInfo($"出庫ID「{selected.SyId}」（商品：{selected.ProductName}）を削除しました。");
+
+                if (txt_SearchSyId.Text.Trim() == selected.SyId.ToString())
+                {
+                    _isSelectingRow = true;
+                    try
+                    {
+                        txt_SearchSyId.Clear();
+                        txt_SearchOrId.Clear();
+                        txt_SearchProductName.Clear();
+                    }
+                    finally
+                    {
+                        _isSelectingRow = false;
+                    }
+                }
+
                 LoadShippings();
             }
             catch (Exception ex)

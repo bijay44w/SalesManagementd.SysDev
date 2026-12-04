@@ -426,9 +426,9 @@ namespace SalesManagement_SysDev
         }
 
         /// <summary>
-        /// 入荷物理削除
+        /// 入荷物理削除（複数明細がある場合は選択された明細行のみ、最後の明細なら親レコードも削除）
         /// </summary>
-        public (bool Success, string Message) DeleteArrival(int arId)
+        public (bool Success, string Message) DeleteArrival(int arId, int? arDetailId = null)
         {
             if (arId <= 0)
                 return (false, "削除対象の入荷IDが正しくありません。");
@@ -441,8 +441,20 @@ namespace SalesManagement_SysDev
                     return (false, $"入荷ID: {arId} のデータが見つかりません。");
 
                 var details = ctx.TArrivalDetails.Where(d => d.ArId == arId).ToList();
-                ctx.TArrivalDetails.RemoveRange(details);
-                ctx.TArrivals.Remove(arrival);
+                var targetDetail = arDetailId.HasValue && arDetailId.Value > 0
+                    ? details.FirstOrDefault(d => d.ArDetailId == arDetailId.Value)
+                    : null;
+
+                if (details.Count > 1 && targetDetail != null)
+                {
+                    ctx.TArrivalDetails.Remove(targetDetail);
+                }
+                else
+                {
+                    ctx.TArrivalDetails.RemoveRange(details);
+                    ctx.TArrivals.Remove(arrival);
+                }
+
                 ctx.SaveChanges();
 
                 return (true, $"入荷ID: {arId} のデータを削除しました。");
@@ -1055,7 +1067,7 @@ namespace SalesManagement_SysDev
             if (result != MessageBoxResult.Yes)
                 return;
 
-            var (success, message) = _service.DeleteArrival(selected.ArId);
+            var (success, message) = _service.DeleteArrival(selected.ArId, selected.ArDetailId);
             if (!success)
             {
                 MessageBox.Show(message, "削除エラー", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -1063,6 +1075,26 @@ namespace SalesManagement_SysDev
             }
 
             MessageBox.Show(message, "削除完了", MessageBoxButton.OK, MessageBoxImage.Information);
+
+            if (txt_SearchArId.Text.Trim() == selected.ArId.ToString())
+            {
+                _isSelectingRow = true;
+                try
+                {
+                    txt_SearchArId.Clear();
+                    txt_SearchPrId.Clear();
+                    txt_SearchPrName.Clear();
+                    cmb_SearchMaker.SelectedIndex = 0;
+                    dp_SearchDateFrom.SelectedDate = null;
+                    dp_SearchDateTo.SelectedDate = null;
+                    cmb_SearchStatus.SelectedIndex = 0;
+                }
+                finally
+                {
+                    _isSelectingRow = false;
+                }
+            }
+
             ExecuteSearch();
         }
     }

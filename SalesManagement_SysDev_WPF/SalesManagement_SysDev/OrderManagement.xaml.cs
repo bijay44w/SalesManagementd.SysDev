@@ -1173,7 +1173,8 @@ namespace SalesManagement_SysDev
 
         private void btn_Delete_Click(object sender, RoutedEventArgs e)
         {
-            if (_selectedOrder == null)
+            var selectedOrder = dg_Orders.SelectedItem as OrderManagementRowModel ?? _selectedOrder;
+            if (selectedOrder == null)
             {
                 MessageBox.Show("削除する注文を選択してください。");
                 return;
@@ -1181,10 +1182,10 @@ namespace SalesManagement_SysDev
 
             var result = MessageBox.Show(
                 $"次の注文データを完全に削除しますか？\n\n" +
-                $"注文ID：{_selectedOrder.OrderId}\n" +
-                $"顧客名：{_selectedOrder.CustomerName}\n" +
-                $"商品名：{_selectedOrder.ProductName}\n" +
-                $"合計金額：{_selectedOrder.TotalAmount:N0} 円\n\n" +
+                $"注文ID：{selectedOrder.OrderId}\n" +
+                $"顧客名：{selectedOrder.CustomerName}\n" +
+                $"商品名：{selectedOrder.ProductName}\n" +
+                $"合計金額：{selectedOrder.TotalAmount:N0} 円\n\n" +
                 "この操作は取り消せません。",
                 "注文の完全削除確認",
                 MessageBoxButton.YesNo,
@@ -1198,7 +1199,7 @@ namespace SalesManagement_SysDev
                 using var context = new SalesManagementContext();
                 var order = context.TOrders
                     .Include(o => o.TOrderDetails)
-                    .FirstOrDefault(o => o.OrId == _selectedOrder.Id);
+                    .FirstOrDefault(o => o.OrId == selectedOrder.Id);
 
                 if (order == null)
                 {
@@ -1207,12 +1208,15 @@ namespace SalesManagement_SysDev
                     return;
                 }
 
-                // 関連データ（出庫・注文等）が存在するか確認
+                // 関連データ（出庫・注文・入荷・出荷・売上）が存在するか確認
                 bool hasRelated = context.TSyukkos.Any(x => x.OrId == order.OrId) ||
-                                  context.TChumons.Any(x => x.OrId == order.OrId);
+                                  context.TChumons.Any(x => x.OrId == order.OrId) ||
+                                  context.TArrivals.Any(x => x.OrId == order.OrId) ||
+                                  context.TShipments.Any(x => x.OrId == order.OrId) ||
+                                  context.TSales.Any(x => x.OrId == order.OrId);
                 if (hasRelated)
                 {
-                    MessageBox.Show("この注文には関連する出庫等の業務データが存在するため、完全削除できません。\n非表示機能を使用してください。",
+                    MessageBox.Show("この注文には関連する後続業務データ（注文・出庫・入荷・出荷・売上など）が存在するため、完全削除できません。\n非表示機能を使用してください。",
                         "削除できません", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
@@ -1225,8 +1229,17 @@ namespace SalesManagement_SysDev
                 context.TOrders.Remove(order);
                 context.SaveChanges();
 
-                MessageBox.Show($"注文「{_selectedOrder.OrderId}」を完全に削除しました。",
+                MessageBox.Show($"注文「{selectedOrder.OrderId}」を完全に削除しました。",
                     "削除完了", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                if (txt_SearchOrderId.Text.Trim() == selectedOrder.OrderId)
+                {
+                    txt_SearchOrderId.Clear();
+                    txt_SearchCustomerName.Clear();
+                    cmb_SearchStatus.SelectedIndex = 0;
+                    dp_SearchStartDate.SelectedDate = null;
+                    dp_SearchEndDate.SelectedDate = null;
+                }
 
                 ExecuteSearch();
             }

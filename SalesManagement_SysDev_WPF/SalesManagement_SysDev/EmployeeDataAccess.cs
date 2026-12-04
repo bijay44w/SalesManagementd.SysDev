@@ -147,6 +147,8 @@ namespace SalesManagement_SysDev
             context.MEmployees.Add(data);
             context.SaveChanges();
 
+            EmployeeService.EnsureAndAdvanceEmployeeSequence(context, data.EmId + 1);
+
             message = "社員を登録しました。";
             return true;
         }

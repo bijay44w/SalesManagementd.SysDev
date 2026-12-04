@@ -211,6 +211,7 @@ namespace SalesManagement_SysDev
 
             btn_EditSelected.IsEnabled = selected;
             btn_HideSelected.IsEnabled = selected;
+            btn_DeleteSelected.IsEnabled = selected;
         }
 
         // =========================================================

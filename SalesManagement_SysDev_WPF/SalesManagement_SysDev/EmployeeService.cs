@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace SalesManagement_SysDev
 {
@@ -100,11 +102,10 @@ namespace SalesManagement_SysDev
             {
                 using var context = new SalesManagementContext();
 
-                // ID自動採番 (0 または 未指定時: 1, 2, 3... の連番)
+                // 社員ID採番 (社員テーブルはオートナンバ対象外のため専用シーケンスで採番し、削除済みIDを再利用しない)
                 if (employee.EmId <= 0)
                 {
-                    int maxId = context.MEmployees.Select(e => (int?)e.EmId).Max() ?? 0;
-                    employee.EmId = maxId + 1;
+                    employee.EmId = GetNextEmployeeId(context);
                 }
                 else
                 {
@@ -119,6 +120,8 @@ namespace SalesManagement_SysDev
 
                 context.MEmployees.Add(employee);
                 context.SaveChanges();
+
+                EnsureAndAdvanceEmployeeSequence(context, employee.EmId + 1);
 
                 return (true, $"社員ID: {employee.EmId}（{employee.EmName} 様）を登録しました。", employee);
             }
@@ -410,6 +413,9 @@ namespace SalesManagement_SysDev
                         "この社員には関連する業務データ（受注・売上・出庫など）が存在するため、完全削除できません。\n非表示機能を使用してください。");
                 }
 
+                // 削除した社員IDを再利用しないよう、削除前にシーケンスをこのIDより先へ進める
+                EnsureAndAdvanceEmployeeSequence(context, emId + 1);
+
                 context.MEmployees.Remove(emp);
                 context.SaveChanges();
 
@@ -418,6 +424,104 @@ namespace SalesManagement_SysDev
             catch (Exception ex)
             {
                 return (false, $"社員削除中にエラーが発生しました: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 社員ID採番用シーケンス (dbo.Seq_EmployeeId) を初期化・前進させる。
+        /// 社員テーブルは IDENTITY(オートナンバ) 対象外のため、削除済みIDを再利用しないよう単調増加シーケンスで管理する。
+        /// </summary>
+        public static void EnsureAndAdvanceEmployeeSequence(SalesManagementContext context, int minNextValue = 1)
+        {
+            var connection = context.Database.GetDbConnection();
+            bool shouldClose = connection.State != ConnectionState.Open;
+            if (shouldClose)
+            {
+                connection.Open();
+            }
+
+            try
+            {
+                using var cmd = connection.CreateCommand();
+                cmd.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
+                cmd.CommandText = @"
+IF OBJECT_ID(N'dbo.Seq_EmployeeId', N'SO') IS NULL
+BEGIN
+    DECLARE @startVal INT = ISNULL((SELECT MAX(EmID) FROM M_Employee), 0) + 1;
+    IF @startVal < @minNext SET @startVal = @minNext;
+    IF @startVal < 1 SET @startVal = 1;
+    DECLARE @createSql NVARCHAR(MAX) =
+        N'CREATE SEQUENCE dbo.Seq_EmployeeId AS INT START WITH ' + CAST(@startVal AS NVARCHAR(20)) + N' INCREMENT BY 1 NO CACHE;';
+    EXEC sp_executesql @createSql;
+END
+ELSE
+BEGIN
+    DECLARE @maxEmId INT = ISNULL((SELECT MAX(EmID) FROM M_Employee), 0);
+    DECLARE @requiredNext INT = @maxEmId + 1;
+    IF @minNext > @requiredNext SET @requiredNext = @minNext;
+
+    DECLARE @curVal BIGINT;
+    DECLARE @isUsed BIT;
+    SELECT @curVal = CAST(current_value AS BIGINT),
+           @isUsed = is_value_used
+    FROM sys.sequences
+    WHERE object_id = OBJECT_ID(N'dbo.Seq_EmployeeId');
+
+    DECLARE @nextToEmit BIGINT = CASE WHEN @isUsed = 1 THEN @curVal + 1 ELSE @curVal END;
+    IF @requiredNext > @nextToEmit
+    BEGIN
+        DECLARE @alterSql NVARCHAR(MAX) =
+            N'ALTER SEQUENCE dbo.Seq_EmployeeId RESTART WITH ' + CAST(@requiredNext AS NVARCHAR(20)) + N';';
+        EXEC sp_executesql @alterSql;
+    END
+END";
+                var param = cmd.CreateParameter();
+                param.ParameterName = "@minNext";
+                param.Value = minNextValue;
+                cmd.Parameters.Add(param);
+
+                cmd.ExecuteNonQuery();
+            }
+            finally
+            {
+                if (shouldClose)
+                {
+                    connection.Close();
+                }
+            }
+        }
+
+        private static int GetNextEmployeeId(SalesManagementContext context)
+        {
+            EnsureAndAdvanceEmployeeSequence(context, 1);
+
+            var connection = context.Database.GetDbConnection();
+            bool shouldClose = connection.State != ConnectionState.Open;
+            if (shouldClose)
+            {
+                connection.Open();
+            }
+
+            try
+            {
+                while (true)
+                {
+                    using var cmd = connection.CreateCommand();
+                    cmd.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
+                    cmd.CommandText = "SELECT CAST(NEXT VALUE FOR dbo.Seq_EmployeeId AS INT);";
+                    int nextId = Convert.ToInt32(cmd.ExecuteScalar());
+                    if (!context.MEmployees.Any(e => e.EmId == nextId))
+                    {
+                        return nextId;
+                    }
+                }
+            }
+            finally
+            {
+                if (shouldClose)
+                {
+                    connection.Close();
+                }
             }
         }
 
