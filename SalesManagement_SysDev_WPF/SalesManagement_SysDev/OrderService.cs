@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace SalesManagement_SysDev
 {
     /// <summary>
-    /// 受注一覧・検索結果の画面表示用モデル
+    /// 受注一覧・検索結果の画面表示用モデル//
     /// </summary>
     public class OrderDisplayModel
     {
