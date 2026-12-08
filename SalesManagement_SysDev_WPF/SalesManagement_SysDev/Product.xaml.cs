@@ -586,7 +586,7 @@ namespace SalesManagement_SysDev
             hide_txt_DisplayPrName.Text = product.PrName;
             hide_txt_DisplayMaker.Text = $"{product.Ma?.MaName ?? "-"} / {product.Sc?.ScName ?? "-"}";
             hide_txt_DisplayPrice.Text = $"{product.Price:N0} 円";
-            hide_txt_DisplayFlag.Text = product.PrFlag == 2 ? "2 (すでに非表示)" : "0 (通常表示中)";
+            hide_txt_DisplayFlag.Text = product.PrFlag == 2 ? "2 (すでに非表示)" : "表示中";
             hide_txt_Reason.Text = product.PrHidden ?? "";
         }
 
