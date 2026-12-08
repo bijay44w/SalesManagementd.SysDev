@@ -20,9 +20,8 @@
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#111827"/>
-            <Setter Property="BorderBrush" Value="#000000"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="#007F79"/>
+            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -54,7 +53,7 @@
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="ButtonBorder"
                                         Property="Opacity"
-                                        Value="0.72"/>
+                                        Value="0.45"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -65,49 +64,49 @@
         <Style x:Key="RegisterButtonStyle"
                TargetType="Button"
                BasedOn="{StaticResource ActionButtonStyle}">
-            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="Background" Value="#008080"/>
         </Style>
 
         <Style x:Key="EditButtonStyle"
                TargetType="Button"
                BasedOn="{StaticResource ActionButtonStyle}">
-            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="Background" Value="#0284C7"/>
             <Setter Property="IsEnabled" Value="False"/>
         </Style>
 
         <Style x:Key="HideButtonStyle"
                TargetType="Button"
                BasedOn="{StaticResource ActionButtonStyle}">
-            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="Background" Value="#DC2626"/>
             <Setter Property="IsEnabled" Value="False"/>
         </Style>
 
         <Style x:Key="DeleteButtonStyle"
                TargetType="Button"
                BasedOn="{StaticResource ActionButtonStyle}">
-            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="Background" Value="#991B1B"/>
             <Setter Property="IsEnabled" Value="False"/>
         </Style>
 
         <Style x:Key="ReceiveButtonStyle"
                TargetType="Button"
                BasedOn="{StaticResource ActionButtonStyle}">
-            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="Background" Value="#16A34A"/>
             <Setter Property="IsEnabled" Value="False"/>
         </Style>
 
         <Style x:Key="ListButtonStyle"
                TargetType="Button"
                BasedOn="{StaticResource ActionButtonStyle}">
-            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="Background" Value="#475569"/>
         </Style>
 
         <Style x:Key="ClearButtonStyle"
                TargetType="Button"
                BasedOn="{StaticResource ActionButtonStyle}">
-            <Setter Property="Foreground" Value="#111827"/>
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#111827"/>
+            <Setter Property="Foreground" Value="#334155"/>
+            <Setter Property="Background" Value="#F1F5F9"/>
+            <Setter Property="BorderBrush" Value="#B8C8DC"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
 
@@ -419,6 +418,8 @@
                     <Button x:Name="btn_MainDetailSelected"
                             Content="🔍 発注詳細"
                             Style="{StaticResource EditButtonStyle}"
+                            Background="#0284C7"
+                            Foreground="White"
                             IsEnabled="False"
                             Click="btn_MainDetailSelected_Click"/>
 

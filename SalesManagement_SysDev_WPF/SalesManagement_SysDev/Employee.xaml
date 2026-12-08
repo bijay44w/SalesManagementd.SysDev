@@ -27,7 +27,7 @@
                                 <Setter TargetName="bd" Property="Opacity" Value="0.75" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="bd" Property="Opacity" Value="0.72" />
+                                <Setter TargetName="bd" Property="Opacity" Value="0.45" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -128,13 +128,13 @@
 
                 <!-- 検索・クリアボタン (右寄せ) -->
                 <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-                    <Button x:Name="btn_Search" Style="{StaticResource ActionButtonStyle}" Background="#111827" Foreground="#FFFFFF" BorderBrush="#000000" BorderThickness="1" Margin="0,0,8,0" Click="btn_Search_Click">
+                    <Button x:Name="btn_Search" Style="{StaticResource ActionButtonStyle}" Background="#006666" Foreground="#FFFFFF" Margin="0,0,8,0" Click="btn_Search_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="🔍" Margin="0,0,4,0" />
                             <TextBlock Text="検索" FontWeight="Bold" />
                         </StackPanel>
                     </Button>
-                    <Button x:Name="btn_Clear" Style="{StaticResource ActionButtonStyle}" Background="#FFFFFF" Foreground="#111827" BorderBrush="#111827" BorderThickness="1" Click="btn_Clear_Click">
+                    <Button x:Name="btn_Clear" Style="{StaticResource ActionButtonStyle}" Background="#F1F5F9" Foreground="#334155" BorderBrush="#94A3B8" BorderThickness="1" Click="btn_Clear_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="✕" Margin="0,0,4,0" />
                             <TextBlock Text="条件クリア" />
@@ -155,28 +155,28 @@
 
             <!-- 操作ボタン群 -->
             <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <Button x:Name="btn_NewRegister" Style="{StaticResource ActionButtonStyle}" Background="#111827" Foreground="#FFFFFF" BorderBrush="#000000" BorderThickness="1" Margin="0,0,8,0" Click="btn_NewRegister_Click">
+                <Button x:Name="btn_NewRegister" Style="{StaticResource ActionButtonStyle}" Background="#008080" Foreground="#FFFFFF" Margin="0,0,8,0" Click="btn_NewRegister_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="＋" Margin="0,0,4,0" FontWeight="Bold" />
                         <TextBlock Text="新規社員登録" FontWeight="Bold" />
                     </StackPanel>
                 </Button>
 
-                <Button x:Name="btn_EditSelected" Style="{StaticResource ActionButtonStyle}" Background="#111827" Foreground="#FFFFFF" BorderBrush="#000000" BorderThickness="1" Margin="0,0,8,0" Click="btn_EditSelected_Click">
+                <Button x:Name="btn_EditSelected" Style="{StaticResource ActionButtonStyle}" Background="#0284C7" Foreground="#FFFFFF" Margin="0,0,8,0" Click="btn_EditSelected_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="✎" Margin="0,0,4,0" />
                         <TextBlock Text="社員情報を変更" FontWeight="Bold" />
                     </StackPanel>
                 </Button>
 
-                <Button x:Name="btn_HideSelected" Style="{StaticResource ActionButtonStyle}" Background="#111827" Foreground="#FFFFFF" BorderBrush="#000000" BorderThickness="1" Margin="0,0,8,0" Click="btn_HideSelected_Click">
+                <Button x:Name="btn_HideSelected" Style="{StaticResource ActionButtonStyle}" Background="#DC2626" Foreground="#FFFFFF" Margin="0,0,8,0" Click="btn_HideSelected_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="⊘" Margin="0,0,4,0" />
                         <TextBlock Text="非表示設定" FontWeight="Bold" />
                     </StackPanel>
                 </Button>
 
-                <Button x:Name="btn_DeleteSelected" Style="{StaticResource ActionButtonStyle}" Background="#111827" Foreground="#FFFFFF" BorderBrush="#000000" BorderThickness="1" Margin="0,0,8,0" Click="btn_DeleteSelected_Click" Width="109" IsEnabled="False">
+                <Button x:Name="btn_DeleteSelected" Style="{StaticResource ActionButtonStyle}" Background="#991B1B" Foreground="#FFFFFF" Margin="0,0,8,0" Click="btn_DeleteSelected_Click" Width="109" IsEnabled="False">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="🗑" Margin="0,0,4,0" />
                         <TextBlock Text="削除" FontWeight="Bold" />

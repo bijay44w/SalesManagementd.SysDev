@@ -32,7 +32,7 @@
                                 <Setter TargetName="bd" Property="Opacity" Value="0.75" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="bd" Property="Opacity" Value="0.72" />
+                                <Setter TargetName="bd" Property="Opacity" Value="0.45" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -182,7 +182,7 @@
 
                     <Button x:Name="btn_Search"
                             Style="{StaticResource ActionButtonStyle}"
-                            Background="#111827"
+                            Background="#006666"
                             Foreground="White"
                             Margin="0,0,8,0"
                             Click="btn_Search_Click">
@@ -194,9 +194,9 @@
 
                     <Button x:Name="btn_Clear"
                             Style="{StaticResource ActionButtonStyle}"
-                            Background="#FFFFFF"
-                            Foreground="#111827"
-                            BorderBrush="#111827"
+                            Background="#F1F5F9"
+                            Foreground="#334155"
+                            BorderBrush="#94A3B8"
                             BorderThickness="1"
                             Click="btn_Clear_Click">
                         <StackPanel Orientation="Horizontal">
@@ -220,10 +220,8 @@
 
                 <Button x:Name="btn_NewRegister"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#111827"
+                        Background="#008080"
                         Foreground="White"
-                        BorderBrush="#000000"
-                        BorderThickness="1"
                         Margin="0,0,8,0"
                         Click="btn_NewRegister_Click">
                     <StackPanel Orientation="Horizontal">
@@ -237,10 +235,8 @@
 
                 <Button x:Name="btn_DetailSelected"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#111827"
+                        Background="#0284C7"
                         Foreground="White"
-                        BorderBrush="#000000"
-                        BorderThickness="1"
                         Margin="0,0,8,0"
                         IsEnabled="False"
                         Click="btn_DetailSelected_Click">
@@ -252,10 +248,8 @@
 
                 <Button x:Name="btn_ConfirmShipping"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#111827"
+                        Background="#16A34A"
                         Foreground="White"
-                        BorderBrush="#000000"
-                        BorderThickness="1"
                         Margin="0,0,8,0"
                         IsEnabled="False"
                         Click="btn_ConfirmShipping_Click">
@@ -267,10 +261,8 @@
 
                 <Button x:Name="btn_EditSelected"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#111827"
+                        Background="#0284C7"
                         Foreground="White"
-                        BorderBrush="#000000"
-                        BorderThickness="1"
                         Margin="0,0,8,0"
                         IsEnabled="False"
                         Click="btn_EditSelected_Click">
@@ -283,10 +275,8 @@
 
                 <Button x:Name="btn_HideSelected"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#111827"
+                        Background="#DC2626"
                         Foreground="White"
-                        BorderBrush="#000000"
-                        BorderThickness="1"
                         Margin="0,0,8,0"
                         IsEnabled="False"
                         Click="btn_HideSelected_Click">
@@ -299,10 +289,8 @@
 
                 <Button x:Name="btn_DeleteSelected"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#111827"
+                        Background="#991B1B"
                         Foreground="White"
-                        BorderBrush="#000000"
-                        BorderThickness="1"
                         Margin="0,0,8,0"
                         IsEnabled="False"
                         Click="btn_DeleteSelected_Click"

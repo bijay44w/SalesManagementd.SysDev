@@ -98,8 +98,8 @@
                         <Button x:Name="btn_OpenHelpGuide"
                 Style="{StaticResource ClassicWinFormsButtonStyle}"
                 Height="36"
-                Background="#111827"
-                BorderBrush="#111827"
+                Background="#FFFEEA"
+                BorderBrush="#D4A72C"
                 BorderThickness="1.5"
                 Padding="14,4"
                 Click="btn_OpenHelpGuide_Click"
@@ -108,12 +108,11 @@
                         VerticalAlignment="Center">
                                 <TextBlock Text="📖"
                            FontSize="16"
-                           Foreground="#FFFFFF"
                            Margin="0,0,8,0"/>
                                 <TextBlock Text="システムの使い方 (操作ガイド)"
                            FontSize="13"
                            FontWeight="Bold"
-                           Foreground="#FFFFFF"/>
+                           Foreground="#8A5A00"/>
                             </StackPanel>
                         </Button>
                     </StackPanel>
@@ -253,19 +252,19 @@
                                                 Height="30"
                                                 Margin="0"
                                                 Padding="10,2"
-                                                Background="#111827"
-                                                BorderBrush="#111827"
+                                                Background="#E8F5E9"
+                                                BorderBrush="#4CAF50"
                                                 Click="btn_NewSharedMemo_Click"
                                                 ToolTip="新しい社内連絡事項を登録します（管理者権限）">       
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="＋"
                                                        FontWeight="Bold"
-                                                       Foreground="#FFFFFF"
+                                                       Foreground="#2E7D32"
                                                        Margin="0,0,4,0"/>
                                                     <TextBlock Text="新規連絡を投稿"
                                                        FontSize="12"
                                                        FontWeight="Bold"
-                                                       Foreground="#FFFFFF"/>       
+                                                       Foreground="#2E7D32"/>       
                                                 </StackPanel>
                                             </Button>
                                         </Grid>
@@ -523,13 +522,13 @@
                                                     Height="30"
                                                     Margin="0"
                                                     Padding="16,2"
-                                                    Background="#111827"
-                                                    BorderBrush="#111827"
+                                                    Background="#E0F2FE"
+                                                    BorderBrush="#0284C7"
                                                     Click="btn_SavePersonalMemo_Click"
                                                     ToolTip="入力中の個人メモを保存します">
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="💾" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="メモを保存" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="メモを保存" FontWeight="Bold" Foreground="#0369A1" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Button>
                                         </Grid>
