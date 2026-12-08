@@ -276,8 +276,6 @@
                         <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,14">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="ℹ️" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                <TextBlock Text="仕様連動: 登録完了時、在庫テーブル(T_Stock)に在庫数 0 のレコードが自動作成されます。"
-                                           Foreground="#15803D" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
 

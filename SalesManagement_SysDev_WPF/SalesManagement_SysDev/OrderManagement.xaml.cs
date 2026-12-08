@@ -1285,7 +1285,7 @@ namespace SalesManagement_SysDev
 
             var result = MessageBox.Show(
                 $"注文ID「{selected.OrderId}」を確定します。\n\n" +
-                "在庫を減算し、出荷管理にデータを登録します。\n" +
+                "出荷管理にデータを登録します。\n" +
                 "よろしいですか？",
                 "注文確定確認",
                 MessageBoxButton.YesNo,

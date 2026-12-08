@@ -348,7 +348,7 @@ namespace SalesManagement_SysDev
             var sale = _cachedList.FirstOrDefault(s => s.SaId == saId);
             if (sale == null) return;
 
-            detail_txt_Subheader.Text = $"売上ID: {sale.SaId} (売上日: {sale.SaDateFormatted} / 受注ID: #{sale.OrId})";
+            detail_txt_Subheader.Text = $"売上ID: {sale.SaId} (売上日: {sale.SaDateFormatted} / 受注ID: {sale.OrId})";
             detail_txt_Client.Text = sale.ClName;
             detail_txt_OfficeEmployee.Text = $"{sale.SoName} ｜ {sale.EmName}";
             detail_txt_Total.Text = sale.TotalAmountFormatted;

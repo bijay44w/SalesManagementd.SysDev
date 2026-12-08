@@ -350,7 +350,7 @@
                                       Direction="270"/>
                 </Border.Effect>
                 <StackPanel>
-                    <TextBlock Text="入庫非表示設定（論理削除）"
+                    <TextBlock Text="入庫非表示設定"
                                FontSize="18" FontWeight="Bold"
                                Foreground="#DC2626" Margin="0,0,0,12"/>
                     <TextBlock x:Name="hide_txt_TargetInfo"
@@ -370,7 +370,7 @@
                                 BorderThickness="1" Margin="0,0,8,0"
                                 Click="btn_CancelHide_Click"/>
                         <Button Style="{StaticResource ActionButtonStyle}"
-                                Content="非表示に設定" Background="#DC2626"
+                                Content="非表示にする" Background="#DC2626"
                                 Foreground="White"
                                 Click="btn_ExecuteHide_Click"/>
                     </StackPanel>
@@ -394,7 +394,6 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="入庫詳細情報" FontSize="17" FontWeight="Bold" Foreground="#0F172A"/>
-                                <TextBlock x:Name="detail_txt_Header" Text="入庫情報および入庫詳細テーブル（T_WarehousingDetail）の確認" FontSize="11" Foreground="#64748B"/>
                             </StackPanel>
                         </StackPanel>
                         <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="28" Height="28" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CloseDetail_Click">
@@ -426,7 +425,7 @@
                     </Border>
 
                     <!-- 詳細テーブル DataGrid -->
-                    <TextBlock Text="入庫詳細テーブル（T_WarehousingDetail）" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,4"/>
+                    <TextBlock Text="入庫詳細テーブル" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,4"/>
                     <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Margin="0,0,0,16" MaxHeight="220">
                         <DataGrid x:Name="dg_WarehousingDetailItems"
                                   AutoGenerateColumns="False"

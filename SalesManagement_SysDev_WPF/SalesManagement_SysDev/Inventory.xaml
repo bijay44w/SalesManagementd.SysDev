@@ -262,7 +262,6 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="在庫登録" FontSize="18" FontWeight="Bold" Foreground="#1E293B" />
-                                <TextBlock Text="商品を選択して在庫数を設定・追加します。" FontSize="11" Foreground="#64748B" />
                             </StackPanel>
                         </StackPanel>
                         <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="32" Height="32" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CloseInventoryRegister_Click">
@@ -340,8 +339,7 @@
                                 <TextBlock Text="✎" FontSize="20" Foreground="#2563EB" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="5.1 在庫更新" FontSize="18" FontWeight="Bold" Foreground="#1E293B" />
-                                <TextBlock Text="在庫テーブルにある商品情報を更新します。" FontSize="11" Foreground="#64748B" />
+                                <TextBlock Text="在庫更新" FontSize="18" FontWeight="Bold" Foreground="#1E293B" />
                             </StackPanel>
                         </StackPanel>
                         <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="32" Height="32" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CloseInventoryUpdate_Click">

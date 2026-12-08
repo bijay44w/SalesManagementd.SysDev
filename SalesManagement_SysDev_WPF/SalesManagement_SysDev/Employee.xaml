@@ -247,7 +247,6 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="新規社員登録" FontSize="17" FontWeight="Bold" Foreground="#0F172A" />
-                                <TextBlock Text="新しい社員情報を入力して登録します。" FontSize="11" Foreground="#64748B" />
                             </StackPanel>
                         </StackPanel>
                         <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="28" Height="28" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CancelRegister_Click">
@@ -327,7 +326,6 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="社員情報変更" FontSize="17" FontWeight="Bold" Foreground="#0F172A" />
-                                <TextBlock Text="登録されている社員の内容を編集・更新します。" FontSize="11" Foreground="#64748B" />
                             </StackPanel>
                         </StackPanel>
                         <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="28" Height="28" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CancelUpdate_Click">

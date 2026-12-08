@@ -257,7 +257,6 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="新規売上登録" FontSize="17" FontWeight="Bold" Foreground="#0F172A" />
-                                <TextBlock Text="顧客・営業所・担当者および商品明細を入力して登録します。" FontSize="11" Foreground="#64748B" />
                             </StackPanel>
                         </StackPanel>
                         <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="28" Height="28" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CancelRegister_Click">
