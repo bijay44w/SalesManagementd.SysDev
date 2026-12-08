@@ -95,6 +95,18 @@ namespace SalesManagement_SysDev
                 using var context = new SalesManagementContext();
                 using var transaction = context.Database.BeginTransaction();
 
+                // 同じ受注から出荷登録済みのデータがないか確認
+                bool alreadyRegistered = context.TShipments
+                    .Any(s => s.OrId == shipment.OrId && s.ShFlag != 2);
+
+                if (alreadyRegistered)
+                {
+                    transaction.Rollback();
+                    return (false,
+                        $"受注ID：{shipment.OrId} は、すでに出荷登録されています。",
+                        null);
+                }
+
                 shipment.ShFlag = 0;
                 shipment.ShHidden = null;
                 if (!shipment.ShStateFlag.HasValue)
@@ -198,16 +210,48 @@ namespace SalesManagement_SysDev
                 {
                     // 出庫管理（TSyukko）で既に在庫が引き落とされているか判定（二重減算防止）
                     bool hasSyukko = context.TSyukkos.Any(s => s.OrId == target.OrId && s.SyFlag == 0);
+
                     if (!hasSyukko)
                     {
                         var detailsToDeduct = details ?? target.TShipmentDetails.ToList();
-                        foreach (var item in detailsToDeduct)
-                        {
-                            var stock = context.TStocks.FirstOrDefault(s => s.PrId == item.PrId && s.StFlag == 0);
-                            if (stock != null)
+
+                        // 同じ商品が複数行ある場合は数量を合計する
+                        var requiredStocks = detailsToDeduct
+                            .GroupBy(d => d.PrId)
+                            .Select(g => new
                             {
-                                stock.StQuantity = Math.Max(0, stock.StQuantity - item.ShQuantity);
+                                PrId = g.Key,
+                                Quantity = g.Sum(d => d.ShQuantity)
+                            })
+                            .ToList();
+
+                        // すべての商品について在庫不足がないか確認
+                        foreach (var item in requiredStocks)
+                        {
+                            var stock = context.TStocks
+                                .FirstOrDefault(s => s.PrId == item.PrId && s.StFlag == 0);
+
+                            if (stock == null)
+                            {
+                                transaction.Rollback();
+                                return (false, $"商品ID：{item.PrId} の在庫情報が見つかりません。");
                             }
+
+                            if (stock.StQuantity < item.Quantity)
+                            {
+                                transaction.Rollback();
+                                return (false,
+                                    $"商品ID：{item.PrId} の在庫が不足しています。\n在庫数：{stock.StQuantity} 個\n必要数：{item.Quantity} 個");
+                            }
+                        }
+
+                        // 在庫不足がない場合だけ在庫を減らす
+                        foreach (var item in requiredStocks)
+                        {
+                            var stock = context.TStocks
+                                .First(s => s.PrId == item.PrId && s.StFlag == 0);
+
+                            stock.StQuantity -= item.Quantity;
                         }
                     }
                 }
