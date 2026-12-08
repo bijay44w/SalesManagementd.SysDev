@@ -30,7 +30,7 @@
                                 <Setter TargetName="bd" Property="Opacity" Value="0.75" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="bd" Property="Opacity" Value="0.45" />
+                                <Setter TargetName="bd" Property="Opacity" Value="0.72" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -135,7 +135,8 @@
                             HorizontalAlignment="Right" Margin="0,6,0,0">
                     <Button x:Name="btn_Search"
                             Style="{StaticResource ActionButtonStyle}"
-                            Background="#006666" Foreground="White"
+                            Background="#111827" Foreground="White"
+                            BorderBrush="#000000" BorderThickness="1"
                             Margin="0,0,8,0" Click="btn_Search_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="🔍" Margin="0,0,4,0"/>
@@ -144,8 +145,8 @@
                     </Button>
                     <Button x:Name="btn_Clear"
                             Style="{StaticResource ActionButtonStyle}"
-                            Background="#F1F5F9" Foreground="#334155"
-                            BorderBrush="#94A3B8" BorderThickness="1"
+                            Background="#FFFFFF" Foreground="#111827"
+                            BorderBrush="#111827" BorderThickness="1"
                             Click="btn_Clear_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="✕" Margin="0,0,4,0"/>
@@ -165,7 +166,8 @@
             <StackPanel Grid.Column="0" Orientation="Horizontal">
                 <Button x:Name="btn_DetailSelected"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#0284C7" Foreground="White"
+                        Background="#111827" Foreground="White"
+                        BorderBrush="#000000" BorderThickness="1"
                         Margin="0,0,8,0" IsEnabled="False"
                         Click="btn_DetailSelected_Click">
                     <StackPanel Orientation="Horizontal">
@@ -175,7 +177,8 @@
                 </Button>
                 <Button x:Name="btn_EditSelected"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#0284C7" Foreground="White"
+                        Background="#111827" Foreground="White"
+                        BorderBrush="#000000" BorderThickness="1"
                         Margin="0,0,8,0" IsEnabled="False" Click="btn_EditSelected_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="✎" Margin="0,0,4,0"/>
@@ -184,7 +187,8 @@
                 </Button>
                 <Button x:Name="btn_ShelveSelected"
                     Style="{StaticResource ActionButtonStyle}"
-                    Background="#059669" Foreground="White"
+                    Background="#111827" Foreground="White"
+                    BorderBrush="#000000" BorderThickness="1"
                     Margin="0,0,8,0" IsEnabled="False"
                     Click="btn_ShelveSelected_Click">
                     <StackPanel Orientation="Horizontal">
@@ -195,7 +199,8 @@
 
                 <Button x:Name="btn_HideSelected"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#DC2626" Foreground="White"
+                        Background="#111827" Foreground="White"
+                        BorderBrush="#000000" BorderThickness="1"
                         Margin="0,0,8,0" IsEnabled="False" Click="btn_HideSelected_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="⊘" Margin="0,0,4,0"/>
@@ -204,7 +209,8 @@
                 </Button>
                 <Button x:Name="btn_DeleteSelected"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#991B1B" Foreground="White"
+                        Background="#111827" Foreground="White"
+                        BorderBrush="#000000" BorderThickness="1"
                         Margin="0,0,8,0" IsEnabled="False" Click="btn_DeleteSelected_Click" Width="109">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="🗑" Margin="0,0,4,0"/>
@@ -213,7 +219,8 @@
                 </Button>
                 <Button x:Name="btn_BackToPurchaseOrder"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#D97706" Foreground="White"
+                        Background="#111827" Foreground="White"
+                        BorderBrush="#000000" BorderThickness="1"
                         Margin="0,0,8,0" Click="btn_BackToPurchaseOrder_Click"
                         ToolTip="発注管理画面（機能10）へ戻ります">
                     <StackPanel Orientation="Horizontal">

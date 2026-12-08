@@ -39,7 +39,7 @@
                                 <Setter TargetName="bd" Property="Opacity" Value="0.75"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="bd" Property="Opacity" Value="0.45"/>
+                                <Setter TargetName="bd" Property="Opacity" Value="0.72"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -326,8 +326,10 @@
                             Margin="0,4,0,0">
                     <Button x:Name="btn_Search"
                             Style="{StaticResource ActionButtonStyle}"
-                            Background="#006666"
+                            Background="#111827"
                             Foreground="#FFFFFF"
+                            BorderBrush="#000000"
+                            BorderThickness="1"
                             Margin="0,0,7,0"
                             Click="btn_Search_Click">
                         <StackPanel Orientation="Horizontal">
@@ -338,9 +340,9 @@
 
                     <Button x:Name="btn_Clear"
                             Style="{StaticResource ActionButtonStyle}"
-                            Background="#F1F5F9"
-                            Foreground="#334155"
-                            BorderBrush="#94A3B8"
+                            Background="#FFFFFF"
+                            Foreground="#111827"
+                            BorderBrush="#111827"
                             BorderThickness="1"
                             Click="btn_Clear_Click">
                         <StackPanel Orientation="Horizontal">
@@ -364,8 +366,10 @@
                         Orientation="Horizontal">
                 <Button x:Name="btn_Register"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#008080"
+                        Background="#111827"
                         Foreground="#FFFFFF"
+                        BorderBrush="#000000"
+                        BorderThickness="1"
                         Margin="0,0,7,0"
                         Click="btn_Register_Click">
                     <StackPanel Orientation="Horizontal">
@@ -376,8 +380,10 @@
 
                 <Button x:Name="btn_Detail"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#0284C7"
+                        Background="#111827"
                         Foreground="#FFFFFF"
+                        BorderBrush="#000000"
+                        BorderThickness="1"
                         Margin="0,0,7,0"
                         IsEnabled="False"
                         Click="btn_Detail_Click">
@@ -389,8 +395,10 @@
 
                 <Button x:Name="btn_Update"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#0284C7"
+                        Background="#111827"
                         Foreground="#FFFFFF"
+                        BorderBrush="#000000"
+                        BorderThickness="1"
                         Margin="0,0,7,0"
                         IsEnabled="False"
                         Click="btn_Update_Click">
@@ -402,8 +410,10 @@
 
                 <Button x:Name="btn_Confirm"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#16A34A"
+                        Background="#111827"
                         Foreground="#FFFFFF"
+                        BorderBrush="#000000"
+                        BorderThickness="1"
                         Margin="0,0,7,0"
                         IsEnabled="False"
                         Click="btn_Confirm_Click">
@@ -415,8 +425,10 @@
 
                 <Button x:Name="btn_Hide"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#DC2626"
+                        Background="#111827"
                         Foreground="#FFFFFF"
+                        BorderBrush="#000000"
+                        BorderThickness="1"
                         Margin="0,0,7,0"
                         IsEnabled="False"
                         Click="btn_Hide_Click">
@@ -428,8 +440,10 @@
 
                 <Button x:Name="btn_Delete"
                         Style="{StaticResource ActionButtonStyle}"
-                        Background="#991B1B"
+                        Background="#111827"
                         Foreground="#FFFFFF"
+                        BorderBrush="#000000"
+                        BorderThickness="1"
                         Margin="0,0,7,0"
                         IsEnabled="False"
                         Width="109"
@@ -453,7 +467,7 @@
 
         <!-- 注文一覧 -->
         <Border Grid.Row="3"
-                Background="#FFFFFF"
+                Background="#F0F0F0"
                 BorderBrush="#CBD5E1"
                 BorderThickness="1"
                 CornerRadius="6"
@@ -472,7 +486,7 @@
                       HorizontalGridLinesBrush="#E2E8F0"
                       MinRowHeight="36"
                       ColumnHeaderHeight="36"
-                      Background="#FFFFFF"
+                      Background="#F0F0F0"
                       RowBackground="#FFFFFF"
                       AlternatingRowBackground="#F7FAFC"
                       BorderThickness="0"
