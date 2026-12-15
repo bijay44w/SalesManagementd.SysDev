@@ -82,9 +82,15 @@ namespace SalesManagement_SysDev
             {
                 if (!Dispatcher.HasShutdownStarted)
                 {
-                    txt_SystemStatus.Text = "接続確認中";
-                    txt_SystemStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B45309"));
-                    txt_SystemNotice.Text = "データベース接続状態を確認してください";
+                    if (FindName("txt_SystemStatus") is TextBlock statusText)
+                    {
+                        statusText.Text = "接続確認中";
+                        statusText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B45309"));
+                    }
+                    if (FindName("txt_SystemNotice") is TextBlock noticeText)
+                    {
+                        noticeText.Text = "データベース接続状態を確認してください";
+                    }
                 }
             }
             finally
@@ -185,39 +191,55 @@ namespace SalesManagement_SysDev
             };
         }
 
+        private void SetTextIfPresent(string name, string text, string? hexColor = null)
+        {
+            if (FindName(name) is TextBlock tb)
+            {
+                tb.Text = text;
+                if (hexColor != null)
+                {
+                    tb.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hexColor));
+                }
+            }
+        }
+
         private void ApplyDashboardStats(DashboardStats stats)
         {
-            badge_Nav03.Text = $"有効: {stats.ClientCount:N0}件";
-            badge_Nav04.Text = $"取扱: {stats.ProductCount:N0}件";
+            SetTextIfPresent("badge_Nav03", $"有効: {stats.ClientCount:N0}件");
+            SetTextIfPresent("badge_Nav04", $"取扱: {stats.ProductCount:N0}件");
 
             if (stats.LowStockCount > 0)
             {
-                badge_Nav05.Text = $"安全在庫注意 {stats.LowStockCount:N0}件";
-                pill_Nav05.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEF3C7"));
-                badge_Nav05.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B45309"));
+                SetTextIfPresent("badge_Nav05", $"安全在庫注意 {stats.LowStockCount:N0}件", "#B45309");
+                if (FindName("pill_Nav05") is Border pillLow)
+                {
+                    pillLow.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEF3C7"));
+                }
             }
             else
             {
-                badge_Nav05.Text = "在庫点検完了";
-                pill_Nav05.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DBEAFE"));
-                badge_Nav05.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E40AF"));
+                SetTextIfPresent("badge_Nav05", "在庫点検完了", "#1E40AF");
+                if (FindName("pill_Nav05") is Border pillOk)
+                {
+                    pillOk.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DBEAFE"));
+                }
             }
 
-            badge_Nav06.Text = $"登録: {stats.EmployeeCount:N0}名";
-            badge_Nav08.Text = $"未処理 {stats.PendingOrderCount:N0}件";
-            badge_Nav09.Text = $"未処理 {stats.PendingChumonCount:N0}件";
-            badge_Nav12.Text = $"処理中 {stats.PendingSyukkoCount:N0}件";
-            badge_Nav13.Text = $"未確認 {stats.PendingArrivalCount:N0}件";
-            badge_Nav14.Text = stats.PendingShipmentCount > 0
+            SetTextIfPresent("badge_Nav06", $"登録: {stats.EmployeeCount:N0}名");
+            SetTextIfPresent("badge_Nav08", $"未処理 {stats.PendingOrderCount:N0}件");
+            SetTextIfPresent("badge_Nav09", $"未処理 {stats.PendingChumonCount:N0}件");
+            SetTextIfPresent("badge_Nav12", $"処理中 {stats.PendingSyukkoCount:N0}件");
+            SetTextIfPresent("badge_Nav13", $"未確認 {stats.PendingArrivalCount:N0}件");
+            SetTextIfPresent("badge_Nav14", stats.PendingShipmentCount > 0
                 ? $"未出荷 {stats.PendingShipmentCount:N0}件"
-                : $"本日 {stats.TodayShipmentCount:N0}件";
-            badge_Nav07.Text = stats.TodaySaleCount > 0
+                : $"本日 {stats.TodayShipmentCount:N0}件");
+            SetTextIfPresent("badge_Nav07", stats.TodaySaleCount > 0
                 ? $"本日売上 {stats.TodaySaleCount:N0}件"
-                : $"登録 {stats.TotalSaleCount:N0}件";
-            badge_Nav10.Text = $"未入庫 {stats.PendingHattyuCount:N0}件";
-            badge_Nav11.Text = stats.PendingWarehousingCount > 0
+                : $"登録 {stats.TotalSaleCount:N0}件");
+            SetTextIfPresent("badge_Nav10", $"未入庫 {stats.PendingHattyuCount:N0}件");
+            SetTextIfPresent("badge_Nav11", stats.PendingWarehousingCount > 0
                 ? $"未棚入 {stats.PendingWarehousingCount:N0}件"
-                : $"本日入庫 {stats.TodayWarehousingCount:N0}件";
+                : $"本日入庫 {stats.TodayWarehousingCount:N0}件");
 
             int pendingAlerts = stats.PendingOrderCount
                 + stats.PendingChumonCount
@@ -227,25 +249,21 @@ namespace SalesManagement_SysDev
                 + stats.PendingHattyuCount
                 + stats.PendingWarehousingCount;
 
-            txt_TodayProcessedCount.Text = $"{stats.TodayProcessedCount:N0}件";
-            txt_PendingAlertCount.Text = $"{pendingAlerts:N0}件";
-            txt_PendingAlertCount.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(
-                pendingAlerts > 0 ? "#B45309" : "#0F172A"));
-
-            txt_SystemStatus.Text = "正常稼働中";
-            txt_SystemStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0F172A"));
+            SetTextIfPresent("txt_TodayProcessedCount", $"{stats.TodayProcessedCount:N0}件");
+            SetTextIfPresent("txt_PendingAlertCount", $"{pendingAlerts:N0}件", pendingAlerts > 0 ? "#B45309" : "#0F172A");
+            SetTextIfPresent("txt_SystemStatus", "正常稼働中", "#0F172A");
 
             if (stats.LowStockCount > 0)
             {
-                txt_SystemNotice.Text = $"定量発注アラート対象商品 {stats.LowStockCount:N0}件あり";
+                SetTextIfPresent("txt_SystemNotice", $"定量発注アラート対象商品 {stats.LowStockCount:N0}件あり");
             }
             else if (pendingAlerts > 0)
             {
-                txt_SystemNotice.Text = $"未処理伝票 {pendingAlerts:N0}件の確認をお願いします";
+                SetTextIfPresent("txt_SystemNotice", $"未処理伝票 {pendingAlerts:N0}件の確認をお願いします");
             }
             else
             {
-                txt_SystemNotice.Text = "現在、未処理・在庫アラートはありません";
+                SetTextIfPresent("txt_SystemNotice", "現在、未処理・在庫アラートはありません");
             }
         }
 
@@ -284,7 +302,10 @@ namespace SalesManagement_SysDev
         private void UpdateCardGridColumns()
         {
             double availableWidth = ActualWidth > 0 ? Math.Max(320, ActualWidth - 48) : 1000;
-            UpdateMasterGridColumns(ug_Master, availableWidth);
+            if (FindName("ug_Master") is System.Windows.Controls.Primitives.UniformGrid ugMaster)
+            {
+                UpdateMasterGridColumns(ugMaster, availableWidth);
+            }
             UpdateSalesFlowLayout(availableWidth);
             UpdateBottomSectionLayout(availableWidth);
         }
@@ -323,17 +344,29 @@ namespace SalesManagement_SysDev
 
         private void UpdateSalesFlowLayout(double availableWidth)
         {
+            if (FindName("grid_SalesFlow") is not Grid gridSalesFlow)
+            {
+                return;
+            }
+
             Button[] allCards = { card_Nav08, card_Nav09, card_Nav12, card_Nav13, card_Nav14, card_Nav07 };
-            TextBlock[] arrows = { arrow_Sales1, arrow_Sales2, arrow_Sales3, arrow_Sales4, arrow_Sales5 };
+            TextBlock?[] arrows =
+            {
+                FindName("arrow_Sales1") as TextBlock,
+                FindName("arrow_Sales2") as TextBlock,
+                FindName("arrow_Sales3") as TextBlock,
+                FindName("arrow_Sales4") as TextBlock,
+                FindName("arrow_Sales5") as TextBlock
+            };
 
             var visibleCards = allCards.Where(c => c.Visibility == Visibility.Visible).ToList();
 
-            grid_SalesFlow.ColumnDefinitions.Clear();
-            grid_SalesFlow.RowDefinitions.Clear();
+            gridSalesFlow.ColumnDefinitions.Clear();
+            gridSalesFlow.RowDefinitions.Clear();
 
             foreach (var arrow in arrows)
             {
-                arrow.Visibility = Visibility.Collapsed;
+                if (arrow != null) arrow.Visibility = Visibility.Collapsed;
             }
 
             if (visibleCards.Count == 0)
@@ -344,20 +377,20 @@ namespace SalesManagement_SysDev
             bool singleRow = availableWidth >= visibleCards.Count * 145.0 || visibleCards.Count <= 2;
             if (singleRow)
             {
-                grid_SalesFlow.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                gridSalesFlow.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
                 int colIdx = 0;
                 for (int i = 0; i < visibleCards.Count; i++)
                 {
-                    grid_SalesFlow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    gridSalesFlow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                     Grid.SetRow(visibleCards[i], 0);
                     Grid.SetColumn(visibleCards[i], colIdx++);
 
-                    if (i < visibleCards.Count - 1 && i < arrows.Length)
+                    if (i < visibleCards.Count - 1 && i < arrows.Length && arrows[i] is TextBlock arrow)
                     {
-                        grid_SalesFlow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
-                        arrows[i].Visibility = Visibility.Visible;
-                        Grid.SetRow(arrows[i], 0);
-                        Grid.SetColumn(arrows[i], colIdx++);
+                        gridSalesFlow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
+                        arrow.Visibility = Visibility.Visible;
+                        Grid.SetRow(arrow, 0);
+                        Grid.SetColumn(arrow, colIdx++);
                     }
                 }
                 return;
@@ -368,15 +401,15 @@ namespace SalesManagement_SysDev
 
             for (int r = 0; r < rows; r++)
             {
-                grid_SalesFlow.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                gridSalesFlow.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             }
 
             for (int c = 0; c < cols; c++)
             {
-                grid_SalesFlow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                gridSalesFlow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 if (c < cols - 1)
                 {
-                    grid_SalesFlow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
+                    gridSalesFlow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
                 }
             }
 
@@ -390,11 +423,11 @@ namespace SalesManagement_SysDev
                 Grid.SetRow(visibleCards[i], r);
                 Grid.SetColumn(visibleCards[i], gridCol);
 
-                if (c < cols - 1 && i < visibleCards.Count - 1 && arrowIdx < arrows.Length)
+                if (c < cols - 1 && i < visibleCards.Count - 1 && arrowIdx < arrows.Length && arrows[arrowIdx] is TextBlock arrow)
                 {
-                    arrows[arrowIdx].Visibility = Visibility.Visible;
-                    Grid.SetRow(arrows[arrowIdx], r);
-                    Grid.SetColumn(arrows[arrowIdx], gridCol + 1);
+                    arrow.Visibility = Visibility.Visible;
+                    Grid.SetRow(arrow, r);
+                    Grid.SetColumn(arrow, gridCol + 1);
                     arrowIdx++;
                 }
             }
@@ -402,69 +435,92 @@ namespace SalesManagement_SysDev
 
         private void UpdateBottomSectionLayout(double availableWidth)
         {
-            grid_BottomSection.ColumnDefinitions.Clear();
-            grid_BottomSection.RowDefinitions.Clear();
+            if (FindName("grid_BottomSection") is not Grid gridBottomSection)
+            {
+                return;
+            }
+
+            var arrowPurchase1 = FindName("arrow_Purchase1") as UIElement;
+            var cardDailyStatus = FindName("card_DailyStatus") as UIElement;
+
+            gridBottomSection.ColumnDefinitions.Clear();
+            gridBottomSection.RowDefinitions.Clear();
 
             var role = RoleHelper.GetUserRole(_loggedInEmployee);
             bool showPurchaseFlow = role == SystemRole.Admin || role == SystemRole.Logistics;
 
             if (!showPurchaseFlow)
             {
-                arrow_Purchase1.Visibility = Visibility.Collapsed;
-                grid_BottomSection.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                grid_BottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                Grid.SetRow(card_DailyStatus, 0);
-                Grid.SetColumn(card_DailyStatus, 0);
-                Grid.SetColumnSpan(card_DailyStatus, 1);
+                if (arrowPurchase1 != null) arrowPurchase1.Visibility = Visibility.Collapsed;
+                gridBottomSection.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                gridBottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                if (cardDailyStatus != null)
+                {
+                    Grid.SetRow(cardDailyStatus, 0);
+                    Grid.SetColumn(cardDailyStatus, 0);
+                    Grid.SetColumnSpan(cardDailyStatus, 1);
+                }
                 return;
             }
 
-            arrow_Purchase1.Visibility = Visibility.Visible;
+            if (arrowPurchase1 != null) arrowPurchase1.Visibility = Visibility.Visible;
 
             if (availableWidth >= 820)
             {
-                grid_BottomSection.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                grid_BottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                grid_BottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
-                grid_BottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                grid_BottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
-                grid_BottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2.15, GridUnitType.Star) });
+                gridBottomSection.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                gridBottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                gridBottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
+                gridBottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                gridBottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
+                gridBottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2.15, GridUnitType.Star) });
 
                 Grid.SetRow(card_Nav10, 0);
                 Grid.SetColumn(card_Nav10, 0);
 
-                Grid.SetRow(arrow_Purchase1, 0);
-                Grid.SetColumn(arrow_Purchase1, 1);
+                if (arrowPurchase1 != null)
+                {
+                    Grid.SetRow(arrowPurchase1, 0);
+                    Grid.SetColumn(arrowPurchase1, 1);
+                }
 
                 Grid.SetRow(card_Nav11, 0);
                 Grid.SetColumn(card_Nav11, 2);
 
-                Grid.SetRow(card_DailyStatus, 0);
-                Grid.SetColumn(card_DailyStatus, 4);
-                Grid.SetColumnSpan(card_DailyStatus, 1);
+                if (cardDailyStatus != null)
+                {
+                    Grid.SetRow(cardDailyStatus, 0);
+                    Grid.SetColumn(cardDailyStatus, 4);
+                    Grid.SetColumnSpan(cardDailyStatus, 1);
+                }
             }
             else
             {
-                grid_BottomSection.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                grid_BottomSection.RowDefinitions.Add(new RowDefinition { Height = new GridLength(8) });
-                grid_BottomSection.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                gridBottomSection.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                gridBottomSection.RowDefinitions.Add(new RowDefinition { Height = new GridLength(8) });
+                gridBottomSection.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-                grid_BottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                grid_BottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
-                grid_BottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                gridBottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                gridBottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
+                gridBottomSection.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
                 Grid.SetRow(card_Nav10, 0);
                 Grid.SetColumn(card_Nav10, 0);
 
-                Grid.SetRow(arrow_Purchase1, 0);
-                Grid.SetColumn(arrow_Purchase1, 1);
+                if (arrowPurchase1 != null)
+                {
+                    Grid.SetRow(arrowPurchase1, 0);
+                    Grid.SetColumn(arrowPurchase1, 1);
+                }
 
                 Grid.SetRow(card_Nav11, 0);
                 Grid.SetColumn(card_Nav11, 2);
 
-                Grid.SetRow(card_DailyStatus, 2);
-                Grid.SetColumn(card_DailyStatus, 0);
-                Grid.SetColumnSpan(card_DailyStatus, 3);
+                if (cardDailyStatus != null)
+                {
+                    Grid.SetRow(cardDailyStatus, 2);
+                    Grid.SetColumn(cardDailyStatus, 0);
+                    Grid.SetColumnSpan(cardDailyStatus, 3);
+                }
             }
         }
 
@@ -486,6 +542,11 @@ namespace SalesManagement_SysDev
         private void btn_OpenHelpGuide_Click(object sender, RoutedEventArgs e)
         {
             modal_HelpGuide.Visibility = Visibility.Visible;
+        }
+
+        private void btn_OpenAiBot_Click(object sender, RoutedEventArgs e)
+        {
+            RequestNavigation("AI");
         }
 
         private void btn_CloseHelpGuide_Click(object sender, RoutedEventArgs e)

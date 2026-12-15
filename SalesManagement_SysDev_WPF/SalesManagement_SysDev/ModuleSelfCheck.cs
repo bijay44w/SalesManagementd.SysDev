@@ -211,6 +211,38 @@ namespace SalesManagement_SysDev
                 thread.Join();
                 Assert(uiEx == null, "Arrival UI: XAMLリソースパースとインスタンス生成");
 
+                // 10. AIアシスタント & 自動ボットページ検証
+                Console.WriteLine("\n--- 10. AIアシスタント & 自動ボットページ検証 ---");
+                Exception? aiUiEx = null;
+                var aiThread = new System.Threading.Thread(() =>
+                {
+                    try
+                    {
+                        var mm = new MainMenu();
+                        mm.SetEmployeeInfo(null);
+                        var aiPage = new AiAssistantPage();
+                        aiPage.SetEmployeeInfo(null);
+                    }
+                    catch (Exception ex)
+                    {
+                        aiUiEx = ex;
+                    }
+                });
+                aiThread.SetApartmentState(System.Threading.ApartmentState.STA);
+                aiThread.Start();
+                aiThread.Join();
+                Assert(aiUiEx == null, "MainMenu / AiAssistantPage: XAMLパースと初期化");
+
+                var ai = new MainMenuAiAssistant();
+                var welcome = ai.GetWelcomeMessage(null);
+                Assert(!string.IsNullOrEmpty(welcome.Text) && welcome.Actions.Count >= 1, "MainMenuAiAssistant: ウェルカムメッセージ生成");
+                var botDiag = ai.ProcessInput("自動チェック実行");
+                Assert(botDiag.Text.Contains("自動ボット全業務診断レポート"), "MainMenuAiAssistant: 自動ボット診断");
+                var summary = ai.ProcessInput("システム状況サマリー");
+                Assert(summary.Text.Contains("有効顧客数"), "MainMenuAiAssistant: システム状況サマリー取得");
+                var nav = ai.ProcessInput("顧客管理を開いて");
+                Assert(nav.Actions.Any(a => a.NavigationTag == "03"), "MainMenuAiAssistant: 画面ナビゲーション提案(03)");
+
                 Console.WriteLine("==================================================");
                 Console.WriteLine($" RESULT: ALL {passedTests}/{totalTests} MODULE TESTS PASSED!");
                 Console.WriteLine("==================================================");

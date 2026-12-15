@@ -1,7 +1,7 @@
 <UserControl x:Class="SalesManagement_SysDev.MainMenu"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#F3F6FA"
+             Background="#FFFFFF"
              FontFamily="MS UI Gothic, Meiryo, Yu Gothic UI"
              FontSize="12">
 
@@ -44,21 +44,16 @@
 
         <Style x:Key="MenuCardStyle" TargetType="Button">
             <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="MinHeight" Value="116"/>
-            <Setter Property="Margin" Value="0,4"/>
-            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Width" Value="216"/>
+            <Setter Property="MinHeight" Value="100"/>
+            <Setter Property="Margin" Value="6"/>
+            <Setter Property="Padding" Value="14,12"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="VerticalAlignment" Value="Stretch"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Color="#0F172A" Opacity="0.06" BlurRadius="10" ShadowDepth="2" Direction="270"/>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -66,9 +61,8 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8"
-                                Padding="{TemplateBinding Padding}"
-                                ClipToBounds="True">
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                         </Border>
@@ -78,22 +72,12 @@
                                 <Setter TargetName="cardBorder" Property="Background" Value="#F8FAFC"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="cardBorder" Property="BorderBrush" Value="#1D4ED8"/>
                                 <Setter TargetName="cardBorder" Property="Background" Value="#EFF6FF"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-        </Style>
-
-        <Style x:Key="FlowArrowStyle" TargetType="TextBlock">
-            <Setter Property="Text" Value="→"/>
-            <Setter Property="FontSize" Value="15"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#94A3B8"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
         <Style x:Key="GuideTabItemStyle" TargetType="TabItem">
@@ -104,9 +88,9 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Background="#F3F6FA">
+    <Grid Background="#FFFFFF">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid Background="#F3F6FA">
+            <Grid Background="#FFFFFF">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -124,25 +108,45 @@
                         <TextBlock Text="販売在庫管理システム"
                                    FontSize="26"
                                    FontWeight="Bold"
-                                   Foreground="#0F172A"
+                                   Foreground="#111827"
                                    VerticalAlignment="Center"
-                                   Margin="0,2,20,2"/>
+                                   Margin="0,4,20,4"/>
+                       
 
-                        <Button x:Name="btn_OpenHelpGuide"
+                            <Button x:Name="btn_OpenHelpGuide"
                                 Style="{StaticResource ClassicWinFormsButtonStyle}"
-                                Height="34"
-                                Margin="0,2,0,2"
-                                Background="#FEF3C7"
-                                BorderBrush="#D97706"
-                                BorderThickness="1"
-                                Padding="18,4"
+                                Height="36"
+                                Margin="0,4,0,4"
+                                Background="#FFFEEA"
+                                BorderBrush="#D4A72C"
+                                BorderThickness="1.5"
+                                Padding="14,4"
                                 Click="btn_OpenHelpGuide_Click"
                                 ToolTip="システムの全体概要、操作方法、業務フローを閲覧します">
-                            <TextBlock Text="システムの使い方 (操作ガイド)" FontSize="12.5" FontWeight="SemiBold" Foreground="#78350F" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="📖" FontSize="16" Margin="0,0,8,0"/>
+                                <TextBlock Text="システムの使い方 (操作ガイド)" FontSize="13" FontWeight="Bold" Foreground="#8A5A00"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="btn_OpenAiBot"
+                                Style="{StaticResource ClassicWinFormsButtonStyle}"
+                                Height="36"
+                                Margin="10,4,0,4"
+                                Background="#EFF6FF"
+                                BorderBrush="#2563EB"
+                                BorderThickness="1.5"
+                                Padding="14,4"
+                                Click="btn_OpenAiBot_Click"
+                                ToolTip="AIアシスタント・自動操作ボット画面を開きます">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="🤖" FontSize="16" Margin="0,0,8,0"/>
+                                <TextBlock Text="AIアシスタント (自動ボット)" FontSize="13" FontWeight="Bold" Foreground="#1E40AF"/>
+                            </StackPanel>
                         </Button>
                     </WrapPanel>
 
-                    <Grid Grid.Row="1" Margin="0,10,0,0" HorizontalAlignment="Left">
+                    <Grid Grid.Row="1" Margin="0,12,0,0" HorizontalAlignment="Left">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
@@ -154,386 +158,129 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="ログオンユーザー :" Foreground="#475569" Margin="0,2,6,3"/>
-                        <TextBlock x:Name="lbl_User" Grid.Row="0" Grid.Column="1" Text="管理者" FontWeight="Bold" Foreground="#0F172A" Margin="0,2,0,3"/>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="ログオンユーザー :" Foreground="#374151" Margin="0,2,6,4"/>
+                        <TextBlock x:Name="lbl_User" Grid.Row="0" Grid.Column="1" Text="管理者" FontWeight="Bold" Foreground="#111827" Margin="0,2,0,4"/>
 
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="所属営業所 :" Foreground="#475569" Margin="22,2,6,3"/>
-                        <TextBlock x:Name="lbl_Store" Grid.Row="0" Grid.Column="3" Text="本社営業所" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,2,0,3"/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="所属営業所 :" Foreground="#374151" Margin="20,2,6,4"/>
+                        <TextBlock x:Name="lbl_Store" Grid.Row="0" Grid.Column="3" Text="本社営業所" FontWeight="SemiBold" Foreground="#111827" Margin="0,2,0,4"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="権限 (役職) :" Foreground="#475569" Margin="0,2,6,2"/>
-                        <TextBlock x:Name="lbl_Role" Grid.Row="1" Grid.Column="1" Text="管理者" FontWeight="Bold" Foreground="#2563EB" Margin="0,2,0,2"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="権限 (役職) :" Foreground="#374151" Margin="0,2,6,2"/>
+                        <TextBlock x:Name="lbl_Role" Grid.Row="1" Grid.Column="1" Text="管理者" FontWeight="SemiBold" Foreground="#2563EB" Margin="0,2,0,2"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="ログオン日時 :" Foreground="#475569" Margin="22,2,6,2"/>
-                        <TextBlock x:Name="lbl_LogonDate" Grid.Row="1" Grid.Column="3" Text="" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,2,0,2"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="ログオン日時 :" Foreground="#374151" Margin="20,2,6,2"/>
+                        <TextBlock x:Name="lbl_LogonDate" Grid.Row="1" Grid.Column="3" Text="" FontWeight="SemiBold" Foreground="#111827" Margin="0,2,0,2"/>
                     </Grid>
                 </Grid>
 
                 <!-- 2. 案内バナー -->
-                <Border Grid.Row="1" Margin="24,0,24,14" Background="#ECF4FF" BorderBrush="#BFD7F5" BorderThickness="1" CornerRadius="6" Padding="14,8">
+                <Border Grid.Row="1" Margin="24,0,24,16" Background="#F3F4F6" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="6" Padding="14,10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" x:Name="lbl_AccessNotice"
-                                   Text="左側のサイドメニューまたは下のメニューカードから、担当権限に応じた各業務画面へ移動できます。"
-                                   FontSize="12" Foreground="#334155" TextWrapping="Wrap" TextAlignment="Left" VerticalAlignment="Center" Margin="20,0,12,0"/>
-                        <Border Grid.Column="1" Background="#DBEAFE" CornerRadius="4" Padding="10,3" VerticalAlignment="Center">
-                            <TextBlock Text="メインメニュー" FontSize="11" FontWeight="SemiBold" Foreground="#1D4ED8" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="ℹ️" FontSize="14" Foreground="#111827" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" x:Name="lbl_AccessNotice"
+                                       Text="左側のサイドメニューまたは下のメニューカードから、担当権限に応じた各業務画面へ移動できます。"
+                                       FontSize="12.5" Foreground="#111827" TextWrapping="Wrap" TextAlignment="Left" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock Grid.Column="1" Text="メインメニュー" FontSize="11" FontWeight="Bold" Foreground="#374151" Margin="12,0,0,0" VerticalAlignment="Center"/>
                     </Grid>
                 </Border>
 
                 <!-- 3. アクセス可能な業務メニュー一覧 -->
-                <StackPanel Grid.Row="2" Margin="24,0,24,22" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                <StackPanel Grid.Row="2" Margin="18,0,18,24" HorizontalAlignment="Stretch">
                     <!-- マスタ管理 -->
-                    <TextBlock x:Name="hdr_MasterSection" Text="■ マスタ管理" FontSize="13.5" FontWeight="Bold" Foreground="#1E3A8A" Margin="0,0,0,6" HorizontalAlignment="Left"/>
-                    <UniformGrid x:Name="ug_Master" Columns="4" HorizontalAlignment="Stretch" Margin="-6,0,-6,14">
-                        <Button x:Name="card_Nav03" Style="{StaticResource MenuCardStyle}" Margin="6,4" Tag="03" Click="NavCard_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#1D4ED8" CornerRadius="7,0,0,7"/>
-                                <Grid Grid.Column="1" Margin="14,13,12,13">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="顧客管理" FontSize="16" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="1" Text="得意先・顧客情報の登録・検索" FontSize="11" Foreground="#475569" Margin="0,6,0,7" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                    <Border Grid.Row="2" Background="#DBEAFE" CornerRadius="10" Padding="9,3" HorizontalAlignment="Left">
-                                        <TextBlock x:Name="badge_Nav03" Text="有効: 0件" FontSize="11" FontWeight="SemiBold" Foreground="#1E40AF"/>
-                                    </Border>
-                                </Grid>
-                            </Grid>
+                    <TextBlock x:Name="hdr_MasterSection" Text="■ マスタ管理" FontSize="14" FontWeight="Bold" Foreground="#1E293B" Margin="6,0,6,6" HorizontalAlignment="Left"/>
+                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,0,0,16">
+                        <Button x:Name="card_Nav03" Style="{StaticResource MenuCardStyle}" Tag="03" Click="NavCard_Click">
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="顧客管理" FontSize="15" FontWeight="Bold" Foreground="#1E3A8A" Margin="0,0,0,6" TextAlignment="Left"/>
+                                <TextBlock Text="顧客の登録・更新・一覧表示・検索・非表示を行います。" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Left"/>
+                            </StackPanel>
                         </Button>
-
-                        <Button x:Name="card_Nav04" Style="{StaticResource MenuCardStyle}" Margin="6,4" Tag="04" Click="NavCard_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#1D4ED8" CornerRadius="7,0,0,7"/>
-                                <Grid Grid.Column="1" Margin="14,13,12,13">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="商品管理" FontSize="16" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="1" Text="取扱商品の登録・更新・検索" FontSize="11" Foreground="#475569" Margin="0,6,0,7" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                    <Border Grid.Row="2" Background="#DBEAFE" CornerRadius="10" Padding="9,3" HorizontalAlignment="Left">
-                                        <TextBlock x:Name="badge_Nav04" Text="取扱: 0件" FontSize="11" FontWeight="SemiBold" Foreground="#1E40AF"/>
-                                    </Border>
-                                </Grid>
-                            </Grid>
+                        <Button x:Name="card_Nav04" Style="{StaticResource MenuCardStyle}" Tag="04" Click="NavCard_Click">
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="商品管理" FontSize="15" FontWeight="Bold" Foreground="#1E3A8A" Margin="0,0,0,6" TextAlignment="Left"/>
+                                <TextBlock Text="商品の登録（在庫0生成）・更新・一覧表示・検索・非表示を行います。" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Left"/>
+                            </StackPanel>
                         </Button>
-
-                        <Button x:Name="card_Nav05" Style="{StaticResource MenuCardStyle}" Margin="6,4" Tag="05" Click="NavCard_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#1D4ED8" CornerRadius="7,0,0,7"/>
-                                <Grid Grid.Column="1" Margin="14,13,12,13">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="在庫管理" FontSize="16" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="1" Text="物流倉庫の在庫・安全在庫確認" FontSize="11" Foreground="#475569" Margin="0,6,0,7" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                    <Border x:Name="pill_Nav05" Grid.Row="2" Background="#DBEAFE" CornerRadius="10" Padding="9,3" HorizontalAlignment="Left">
-                                        <TextBlock x:Name="badge_Nav05" Text="在庫点検完了" FontSize="11" FontWeight="SemiBold" Foreground="#1E40AF"/>
-                                    </Border>
-                                </Grid>
-                            </Grid>
+                        <Button x:Name="card_Nav05" Style="{StaticResource MenuCardStyle}" Tag="05" Click="NavCard_Click">
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="在庫管理" FontSize="15" FontWeight="Bold" Foreground="#1E3A8A" Margin="0,0,0,6" TextAlignment="Left"/>
+                                <TextBlock Text="物流倉庫の商品在庫の更新・一覧表示・検索・非表示を行います。" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Left"/>
+                            </StackPanel>
                         </Button>
-
-                        <Button x:Name="card_Nav06" Style="{StaticResource MenuCardStyle}" Margin="6,4" Tag="06" Click="NavCard_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#1D4ED8" CornerRadius="7,0,0,7"/>
-                                <Grid Grid.Column="1" Margin="14,13,12,13">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="社員管理" FontSize="16" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="1" Text="社員情報の登録・権限設定" FontSize="11" Foreground="#475569" Margin="0,6,0,7" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                    <Border Grid.Row="2" Background="#DBEAFE" CornerRadius="10" Padding="9,3" HorizontalAlignment="Left">
-                                        <TextBlock x:Name="badge_Nav06" Text="登録: 0名" FontSize="11" FontWeight="SemiBold" Foreground="#1E40AF"/>
-                                    </Border>
-                                </Grid>
-                            </Grid>
+                        <Button x:Name="card_Nav06" Style="{StaticResource MenuCardStyle}" Tag="06" Click="NavCard_Click">
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="社員管理" FontSize="15" FontWeight="Bold" Foreground="#1E3A8A" Margin="0,0,0,6" TextAlignment="Left"/>
+                                <TextBlock Text="社員の登録・更新・一覧表示・検索・非表示を行います。" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Left"/>
+                            </StackPanel>
                         </Button>
-                    </UniformGrid>
+                    </WrapPanel>
 
-                    <!-- 受注〜売上管理 (営業・配送業務フロー) -->
-                    <TextBlock x:Name="hdr_SalesFlowSection" Text="■ 受注〜売上管理 (営業・配送業務フロー)" FontSize="13.5" FontWeight="Bold" Foreground="#0F766E" Margin="0,0,0,6" HorizontalAlignment="Left"/>
-                    <Grid x:Name="grid_SalesFlow" HorizontalAlignment="Stretch" Margin="0,0,0,14">
+                    <!-- 受注〜売上処理 -->
+                    <TextBlock x:Name="hdr_SalesFlowSection" Text="■ 受注〜売上管理" FontSize="14" FontWeight="Bold" Foreground="#1E293B" Margin="6,0,6,6" HorizontalAlignment="Left"/>
+                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,0,0,16">
                         <Button x:Name="card_Nav08" Style="{StaticResource MenuCardStyle}" Tag="08" Click="NavCard_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#0D9488" CornerRadius="7,0,0,7"/>
-                                <Grid Grid.Column="1" Margin="12,13,10,13">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="受注管理" FontSize="16" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="1" Text="顧客からの注文受付・確定" FontSize="11" Foreground="#475569" Margin="0,6,0,7" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                    <Border Grid.Row="2" Background="#CCFBF1" CornerRadius="10" Padding="9,3" HorizontalAlignment="Left">
-                                        <TextBlock x:Name="badge_Nav08" Text="未処理 0件" FontSize="11" FontWeight="SemiBold" Foreground="#0F766E"/>
-                                    </Border>
-                                </Grid>
-                            </Grid>
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="受注管理" FontSize="15" FontWeight="Bold" Foreground="#0F766E" Margin="0,0,0,6" TextAlignment="Left"/>
+                                <TextBlock Text="顧客からの注文を受注登録し、受注確定（注文管理へ送信）を行います。" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Left"/>
+                            </StackPanel>
                         </Button>
-
-                        <TextBlock x:Name="arrow_Sales1" Style="{StaticResource FlowArrowStyle}"/>
-
                         <Button x:Name="card_Nav09" Style="{StaticResource MenuCardStyle}" Tag="09" Click="NavCard_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#0D9488" CornerRadius="7,0,0,7"/>
-                                <Grid Grid.Column="1" Margin="12,13,10,13">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="注文管理" FontSize="16" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="1" Text="営業所から物流倉庫への手配" FontSize="11" Foreground="#475569" Margin="0,6,0,7" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                    <Border Grid.Row="2" Background="#CCFBF1" CornerRadius="10" Padding="9,3" HorizontalAlignment="Left">
-                                        <TextBlock x:Name="badge_Nav09" Text="未処理 0件" FontSize="11" FontWeight="SemiBold" Foreground="#0F766E"/>
-                                    </Border>
-                                </Grid>
-                            </Grid>
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="注文管理" FontSize="15" FontWeight="Bold" Foreground="#0F766E" Margin="0,0,0,6" TextAlignment="Left"/>
+                                <TextBlock Text="確定した注文の一覧・検索と注文確定（在庫減算・出庫管理へ送信）を行います。" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Left"/>
+                            </StackPanel>
                         </Button>
-
-                        <TextBlock x:Name="arrow_Sales2" Style="{StaticResource FlowArrowStyle}"/>
-
                         <Button x:Name="card_Nav12" Style="{StaticResource MenuCardStyle}" Tag="12" Click="NavCard_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#0D9488" CornerRadius="7,0,0,7"/>
-                                <Grid Grid.Column="1" Margin="12,13,10,13">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="出庫管理" FontSize="16" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="1" Text="物流倉庫からの配送指示・出庫確定" FontSize="11" Foreground="#475569" Margin="0,6,0,7" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                    <Border Grid.Row="2" Background="#CCFBF1" CornerRadius="10" Padding="9,3" HorizontalAlignment="Left">
-                                        <TextBlock x:Name="badge_Nav12" Text="処理中 0件" FontSize="11" FontWeight="SemiBold" Foreground="#0F766E"/>
-                                    </Border>
-                                </Grid>
-                            </Grid>
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="出庫管理" FontSize="15" FontWeight="Bold" Foreground="#0369A1" Margin="0,0,0,6" TextAlignment="Left"/>
+                                <TextBlock Text="物流倉庫から営業所への商品発送を管理し、出庫確定（入荷管理へ送信）を行います。" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Left"/>
+                            </StackPanel>
                         </Button>
-
-                        <TextBlock x:Name="arrow_Sales3" Style="{StaticResource FlowArrowStyle}"/>
-
                         <Button x:Name="card_Nav13" Style="{StaticResource MenuCardStyle}" Tag="13" Click="NavCard_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#0D9488" CornerRadius="7,0,0,7"/>
-                                <Grid Grid.Column="1" Margin="12,13,10,13">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="入荷管理" FontSize="16" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="1" Text="営業所での商品受取・検収" FontSize="11" Foreground="#475569" Margin="0,6,0,7" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                    <Border Grid.Row="2" Background="#CCFBF1" CornerRadius="10" Padding="9,3" HorizontalAlignment="Left">
-                                        <TextBlock x:Name="badge_Nav13" Text="未確認 0件" FontSize="11" FontWeight="SemiBold" Foreground="#0F766E"/>
-                                    </Border>
-                                </Grid>
-                            </Grid>
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="入荷管理" FontSize="15" FontWeight="Bold" Foreground="#0F766E" Margin="0,0,0,6" TextAlignment="Left"/>
+                                <TextBlock Text="物流倉庫から営業所への到着を受け取り、入荷確定（出荷管理へ送信）を行います。" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Left"/>
+                            </StackPanel>
                         </Button>
-
-                        <TextBlock x:Name="arrow_Sales4" Style="{StaticResource FlowArrowStyle}"/>
-
                         <Button x:Name="card_Nav14" Style="{StaticResource MenuCardStyle}" Tag="14" Click="NavCard_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#0D9488" CornerRadius="7,0,0,7"/>
-                                <Grid Grid.Column="1" Margin="12,13,10,13">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="出荷管理" FontSize="16" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="1" Text="顧客への納品・完了処理" FontSize="11" Foreground="#475569" Margin="0,6,0,7" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                    <Border Grid.Row="2" Background="#CCFBF1" CornerRadius="10" Padding="9,3" HorizontalAlignment="Left">
-                                        <TextBlock x:Name="badge_Nav14" Text="本日 0件" FontSize="11" FontWeight="SemiBold" Foreground="#0F766E"/>
-                                    </Border>
-                                </Grid>
-                            </Grid>
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="出荷管理" FontSize="15" FontWeight="Bold" Foreground="#0F766E" Margin="0,0,0,6" TextAlignment="Left"/>
+                                <TextBlock Text="営業所から顧客への納品を管理し、出荷確定（売上管理へ送信）を行います。" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Left"/>
+                            </StackPanel>
                         </Button>
-
-                        <TextBlock x:Name="arrow_Sales5" Style="{StaticResource FlowArrowStyle}"/>
-
                         <Button x:Name="card_Nav07" Style="{StaticResource MenuCardStyle}" Tag="07" Click="NavCard_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#0D9488" CornerRadius="7,0,0,7"/>
-                                <Grid Grid.Column="1" Margin="12,13,10,13">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="売上管理" FontSize="16" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="1" Text="売上データの集計・実績確認" FontSize="11" Foreground="#475569" Margin="0,6,0,7" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                    <Border Grid.Row="2" Background="#CCFBF1" CornerRadius="10" Padding="9,3" HorizontalAlignment="Left">
-                                        <TextBlock x:Name="badge_Nav07" Text="本日売上確定" FontSize="11" FontWeight="SemiBold" Foreground="#0F766E"/>
-                                    </Border>
-                                </Grid>
-                            </Grid>
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="売上管理" FontSize="15" FontWeight="Bold" Foreground="#0F766E" Margin="0,0,0,6" TextAlignment="Left"/>
+                                <TextBlock Text="確定した売上情報の一覧表示・検索・非表示を行います。" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Left"/>
+                            </StackPanel>
                         </Button>
-                    </Grid>
+                    </WrapPanel>
 
-                    <!-- 発注〜入庫管理 (仕入れ補充フロー) + 本日の業務ステータス -->
-                    <TextBlock x:Name="hdr_PurchaseFlowSection" Text="■ 発注〜入庫管理 (仕入れ補充フロー)" FontSize="13.5" FontWeight="Bold" Foreground="#B45309" Margin="0,0,0,6" HorizontalAlignment="Left"/>
-                    <Grid x:Name="grid_BottomSection" HorizontalAlignment="Stretch">
+                    <!-- 発注〜入庫処理 -->
+                    <TextBlock x:Name="hdr_PurchaseFlowSection" Text="■ 発注〜入庫管理" FontSize="14" FontWeight="Bold" Foreground="#1E293B" Margin="6,0,6,6" HorizontalAlignment="Left"/>
+                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Left">
                         <Button x:Name="card_Nav10" Style="{StaticResource MenuCardStyle}" Tag="10" Click="NavCard_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#D97706" CornerRadius="7,0,0,7"/>
-                                <Grid Grid.Column="1" Margin="14,13,12,13">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="発注管理" FontSize="16" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="1" Text="物流倉庫からメーカーへの発注手配" FontSize="11" Foreground="#475569" Margin="0,6,0,7" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                    <Border Grid.Row="2" Background="#FEF3C7" CornerRadius="10" Padding="9,3" HorizontalAlignment="Left">
-                                        <TextBlock x:Name="badge_Nav10" Text="未入庫 0件" FontSize="11" FontWeight="SemiBold" Foreground="#B45309"/>
-                                    </Border>
-                                </Grid>
-                            </Grid>
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="発注管理" FontSize="15" FontWeight="Bold" Foreground="#0369A1" Margin="0,0,0,6" TextAlignment="Left"/>
+                                <TextBlock Text="メーカへの商品発注を登録し、入庫タイミングでの発注確定（入庫管理へ送信）を行います。" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Left"/>
+                            </StackPanel>
                         </Button>
-
-                        <TextBlock x:Name="arrow_Purchase1" Style="{StaticResource FlowArrowStyle}"/>
-
                         <Button x:Name="card_Nav11" Style="{StaticResource MenuCardStyle}" Tag="11" Click="NavCard_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#D97706" CornerRadius="7,0,0,7"/>
-                                <Grid Grid.Column="1" Margin="14,13,12,13">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="入庫管理" FontSize="16" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="1" Text="メーカー納品商品の検収・入庫棚入" FontSize="11" Foreground="#475569" Margin="0,6,0,7" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                    <Border Grid.Row="2" Background="#FEF3C7" CornerRadius="10" Padding="9,3" HorizontalAlignment="Left">
-                                        <TextBlock x:Name="badge_Nav11" Text="本日入庫 0件" FontSize="11" FontWeight="SemiBold" Foreground="#B45309"/>
-                                    </Border>
-                                </Grid>
-                            </Grid>
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="入庫管理" FontSize="15" FontWeight="Bold" Foreground="#0369A1" Margin="0,0,0,6" TextAlignment="Left"/>
+                                <TextBlock Text="メーカから倉庫への受け取りを管理し、棚入れ確定（在庫数加算）を行います。" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Left"/>
+                            </StackPanel>
                         </Button>
-
-                        <Border x:Name="card_DailyStatus"
-                                Background="#FFFFFF"
-                                BorderBrush="#CBD5E1"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Margin="0,4"
-                                Padding="18,13"
-                                MinHeight="116">
-                            <Border.Effect>
-                                <DropShadowEffect Color="#0F172A" Opacity="0.06" BlurRadius="10" ShadowDepth="2" Direction="270"/>
-                            </Border.Effect>
-                            <Grid VerticalAlignment="Center">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0" Text="本日の業務ステータス / お知らせ" FontSize="15.5" FontWeight="Bold" Foreground="#0F172A"/>
-                                <TextBlock Grid.Row="1" Text="お知らせ・システム稼働状況" FontSize="11" Foreground="#64748B" Margin="0,2,0,10"/>
-
-                                <Grid Grid.Row="2">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="1*"/>
-                                        <ColumnDefinition Width="1"/>
-                                        <ColumnDefinition Width="1*"/>
-                                        <ColumnDefinition Width="1"/>
-                                        <ColumnDefinition Width="1.15*"/>
-                                        <ColumnDefinition Width="1"/>
-                                        <ColumnDefinition Width="1.9*"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                        <TextBlock Text="本日処理件数" FontSize="11" Foreground="#64748B"/>
-                                        <TextBlock x:Name="txt_TodayProcessedCount" Text="0件" FontSize="16" FontWeight="Bold" Foreground="#0F172A" Margin="0,3,0,0"/>
-                                    </StackPanel>
-
-                                    <Border Grid.Column="1" Background="#E2E8F0" Margin="0,2"/>
-
-                                    <StackPanel Grid.Column="2" Margin="12,0,10,0">
-                                        <TextBlock Text="未処理アラート" FontSize="11" Foreground="#64748B"/>
-                                        <TextBlock x:Name="txt_PendingAlertCount" Text="0件" FontSize="16" FontWeight="Bold" Foreground="#0F172A" Margin="0,3,0,0"/>
-                                    </StackPanel>
-
-                                    <Border Grid.Column="3" Background="#E2E8F0" Margin="0,2"/>
-
-                                    <StackPanel Grid.Column="4" Margin="12,0,10,0">
-                                        <TextBlock Text="システム状況" FontSize="11" Foreground="#64748B"/>
-                                        <TextBlock x:Name="txt_SystemStatus" Text="正常稼働中" FontSize="14.5" FontWeight="Bold" Foreground="#0F172A" Margin="0,4,0,0"/>
-                                    </StackPanel>
-
-                                    <Border Grid.Column="5" Background="#E2E8F0" Margin="0,2"/>
-
-                                    <StackPanel Grid.Column="6" Margin="12,0,0,0">
-                                        <TextBlock Text="お知らせ" FontSize="11" Foreground="#64748B"/>
-                                        <TextBlock x:Name="txt_SystemNotice" Text="確認中..." FontSize="13.5" FontWeight="Bold" Foreground="#0F172A" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Grid>
-                        </Border>
-                    </Grid>
+                    </WrapPanel>
                 </StackPanel>
             </Grid>
         </ScrollViewer>

@@ -461,13 +461,13 @@ BEGIN
     IF @minNext > @requiredNext SET @requiredNext = @minNext;
 
     DECLARE @curVal BIGINT;
-    DECLARE @isUsed BIT;
+    DECLARE @lastUsed SQL_VARIANT;
     SELECT @curVal = CAST(current_value AS BIGINT),
-           @isUsed = is_value_used
+           @lastUsed = last_used_value
     FROM sys.sequences
     WHERE object_id = OBJECT_ID(N'dbo.Seq_EmployeeId');
 
-    DECLARE @nextToEmit BIGINT = CASE WHEN @isUsed = 1 THEN @curVal + 1 ELSE @curVal END;
+    DECLARE @nextToEmit BIGINT = CASE WHEN @lastUsed IS NOT NULL THEN @curVal + 1 ELSE @curVal END;
     IF @requiredNext > @nextToEmit
     BEGIN
         DECLARE @alterSql NVARCHAR(MAX) =

@@ -18,6 +18,7 @@ namespace SalesManagement_SysDev
         private bool _isConfirmRevealed = false;
 
         private MainMenu? _mainMenu;
+        private AiAssistantPage? _aiAssistantPage;
 
         public F_Home() : this(null!)
         {
@@ -446,6 +447,17 @@ namespace SalesManagement_SysDev
 
                 case "13":
                     MainContentArea.Content = new Arrival(_loggedInEmployee);
+                    MainContentArea.Visibility = Visibility.Visible;
+                    break;
+
+                case "AI":
+                    if (_aiAssistantPage == null)
+                    {
+                        _aiAssistantPage = new AiAssistantPage();
+                        _aiAssistantPage.NavigationRequested += OnMainMenuNavigationRequested;
+                        _aiAssistantPage.SetEmployeeInfo(_loggedInEmployee);
+                    }
+                    MainContentArea.Content = _aiAssistantPage;
                     MainContentArea.Visibility = Visibility.Visible;
                     break;
 

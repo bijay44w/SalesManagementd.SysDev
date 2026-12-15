@@ -40,7 +40,7 @@ namespace SalesManagement_SysDev
 
         public static bool CanAccessModule(MEmployee? employee, string tag)
         {
-            if (string.IsNullOrEmpty(tag) || tag == "00" || tag == "EXIT" || tag == "PROFILE")
+            if (string.IsNullOrEmpty(tag) || tag == "00" || tag == "AI" || tag == "EXIT" || tag == "PROFILE")
             {
                 return true;
             }
