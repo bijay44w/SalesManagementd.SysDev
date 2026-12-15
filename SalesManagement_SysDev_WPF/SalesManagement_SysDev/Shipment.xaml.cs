@@ -13,14 +13,19 @@ namespace SalesManagement_SysDev
     public partial class Shipment : UserControl
     {
         private readonly ShipmentService _shipmentService = new ShipmentService();
+        private readonly MEmployee? _loggedInEmployee;
         private List<ShipmentDisplayModel> _currentList = new List<ShipmentDisplayModel>();
-        private List<TOrder> _cachedOrders = new List<TOrder>();
         private bool _isSelectingRow = false;
 
         public Shipment()
         {
             InitializeComponent();
             Loaded += Shipment_Loaded;
+        }
+
+        public Shipment(MEmployee? employee) : this()
+        {
+            _loggedInEmployee = employee;
         }
 
         private void Shipment_Loaded(object sender, RoutedEventArgs e)
@@ -44,13 +49,6 @@ namespace SalesManagement_SysDev
                 searchOffices.AddRange(offices);
                 cmb_SearchOffice.ItemsSource = searchOffices;
                 cmb_SearchOffice.SelectedIndex = 0;
-
-                var employees = _shipmentService.GetEmployees();
-                reg_cmb_Employee.ItemsSource = employees;
-                if (employees.Count > 0)
-                {
-                    reg_cmb_Employee.SelectedIndex = 0;
-                }
             }
             catch (Exception ex)
             {
@@ -116,10 +114,11 @@ namespace SalesManagement_SysDev
 
         private void UpdateToolbarButtons()
         {
-            bool hasSelection = dg_Shipments.SelectedItem is ShipmentDisplayModel;
+            var selected = dg_Shipments.SelectedItem as ShipmentDisplayModel;
+            bool hasSelection = selected != null;
             btn_OpenDetail.IsEnabled = hasSelection;
+            btn_ConfirmShipmentToolbar.IsEnabled = hasSelection && selected!.ShStateFlag != 1;
             btn_OpenHide.IsEnabled = hasSelection;
-            btn_OpenDelete.IsEnabled = hasSelection;
         }
 
         private void btn_Search_Click(object sender, RoutedEventArgs e) => ExecuteSearch();
@@ -206,154 +205,6 @@ namespace SalesManagement_SysDev
         }
 
         // =====================================================================
-        // モーダル 1: 出荷登録
-        // =====================================================================
-        private void btn_OpenRegister_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                _cachedOrders = _shipmentService.GetOrders();
-                var orderOptions = _cachedOrders.Select(o =>
-                {
-                    bool isSyukkoDone = o.TSyukkos.Any(s => s.SyFlag == 0 && s.SyStateFlag == 1);
-                    bool hasSyukko = o.TSyukkos.Any(s => s.SyFlag == 0);
-                    bool isArrivalDone = o.TArrivals.Any(a => a.ArFlag == 0 && a.ArStateFlag == 1);
-                    bool hasShipment = o.TShipments.Any(s => s.ShFlag == 0);
-
-                    string statusBadge = hasShipment ? "[出荷登録済]" :
-                                         (isSyukkoDone || isArrivalDone) ? "[出庫/検品完了・出荷可]" :
-                                         hasSyukko ? "[出庫準備中]" : "[出庫未手配]";
-
-                    return new
-                    {
-                        OrId = o.OrId,
-                        DisplayText = $"受注ID: {o.OrId} / {o.Cl?.ClName} / {statusBadge}（品目: {o.TOrderDetails?.Count ?? 0}件）",
-                        Priority = hasShipment ? 2 : (isSyukkoDone || isArrivalDone ? 0 : 1)
-                    };
-                })
-                .OrderBy(x => x.Priority)
-                .ThenByDescending(x => x.OrId)
-                .ToList();
-
-                reg_cmb_Order.ItemsSource = orderOptions;
-                reg_cmb_Order.DisplayMemberPath = "DisplayText";
-                reg_cmb_Order.SelectedValuePath = "OrId";
-
-                if (orderOptions.Count > 0)
-                {
-                    reg_cmb_Order.SelectedIndex = 0;
-                }
-                else
-                {
-                    reg_txt_Client.Text = "-";
-                    reg_txt_Office.Text = "-";
-                    reg_dg_Details.ItemsSource = null;
-                }
-
-                reg_dp_FinishDate.SelectedDate = DateTime.Today;
-                modal_Register.Visibility = Visibility.Visible;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"登録画面の初期化に失敗しました: {ex.Message}", "エラー", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        private void reg_cmb_Order_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (reg_cmb_Order.SelectedValue is int orId && orId > 0)
-            {
-                var target = _cachedOrders.FirstOrDefault(o => o.OrId == orId);
-                if (target != null)
-                {
-                    reg_txt_Client.Text = target.Cl?.ClName ?? $"顧客ID: {target.ClId}";
-                    reg_txt_Office.Text = target.So?.SoName ?? $"営業所ID: {target.SoId}";
-
-                    var details = target.TOrderDetails?.Select(d => new
-                    {
-                        PrId = d.PrId,
-                        PrName = d.Pr?.PrName ?? $"商品ID: {d.PrId}",
-                        ShQuantity = d.OrQuantity
-                    }).ToList();
-
-                    reg_dg_Details.ItemsSource = details;
-                    return;
-                }
-            }
-
-            reg_txt_Client.Text = string.Empty;
-            reg_txt_Office.Text = string.Empty;
-            reg_dg_Details.ItemsSource = null;
-        }
-
-        private void btn_CancelRegister_Click(object sender, RoutedEventArgs e) => modal_Register.Visibility = Visibility.Collapsed;
-
-        private void modal_Register_Backdrop_Click(object sender, MouseButtonEventArgs e) => modal_Register.Visibility = Visibility.Collapsed;
-
-        private void btn_ExecuteRegister_Click(object sender, RoutedEventArgs e)
-        {
-            if (reg_cmb_Order.SelectedValue is not int orId || orId <= 0)
-            {
-                MessageBox.Show("対象の受注を選択してください。", "入力チェック", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            var target = _cachedOrders.FirstOrDefault(o => o.OrId == orId);
-            if (target == null)
-            {
-                MessageBox.Show("受注情報の取得に失敗しました。", "エラー", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
-            int? emId = null;
-            if (reg_cmb_Employee.SelectedValue is int parsedEmId && parsedEmId > 0)
-            {
-                emId = parsedEmId;
-            }
-
-            var newShipment = new TShipment
-            {
-                OrId = target.OrId,
-                ClId = target.ClId,
-                SoId = target.SoId,
-                EmId = emId,
-                ShFinishDate = reg_dp_FinishDate.SelectedDate ?? DateTime.Today,
-                ShStateFlag = 0
-            };
-
-            var details = new List<TShipmentDetail>();
-            if (target.TOrderDetails != null)
-            {
-                foreach (var od in target.TOrderDetails)
-                {
-                    details.Add(new TShipmentDetail
-                    {
-                        PrId = od.PrId,
-                        ShQuantity = od.OrQuantity
-                    });
-                }
-            }
-
-            if (details.Count == 0)
-            {
-                MessageBox.Show("選択した受注に商品明細が含まれていません。", "入力チェック", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            var (success, msg, _) = _shipmentService.RegisterShipment(newShipment, details);
-            if (success)
-            {
-                MessageBox.Show(msg, "登録完了", MessageBoxButton.OK, MessageBoxImage.Information);
-                modal_Register.Visibility = Visibility.Collapsed;
-                ExecuteSearch();
-            }
-            else
-            {
-                MessageBox.Show(msg, "登録エラー", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        // =====================================================================
         // モーダル 2: 出荷詳細・確定
         // =====================================================================
         private void btn_OpenDetail_Click(object sender, RoutedEventArgs e) => OpenDetailModal();
@@ -362,17 +213,20 @@ namespace SalesManagement_SysDev
         {
             if (dg_Shipments.SelectedItem is not ShipmentDisplayModel selected) return;
 
-            detail_txt_HeaderTitle.Text = $"出荷詳細 (出荷ID: {selected.ShId})";
+            detail_txt_HeaderTitle.Text = "出荷詳細情報";
+            detail_txt_Subheader.Text = $"出荷ID: {selected.ShId} / 受注ID: {selected.OrId}";
             detail_txt_ShId.Text = $"出荷ID: {selected.ShId} (受注ID: {selected.OrId})";
-            detail_txt_Client.Text = $"顧客: {selected.ClName}";
-            detail_txt_Office.Text = $"営業所: {selected.SoName} / 担当: {selected.EmName}";
-            detail_txt_State.Text = $"状態: {selected.StateFormatted} / 完了日: {selected.ShFinishDateFormatted}";
+            detail_txt_State.Text = $"{selected.StateFormatted} ({selected.FlagFormatted})";
+            detail_txt_Client.Text = selected.ClName;
+            detail_txt_Office.Text = $"{selected.SoName} ｜ {selected.EmName}";
+            detail_txt_Date.Text = selected.ShFinishDateFormatted;
+            detail_txt_TotalQty.Text = $"{selected.TotalQuantity:N0} 個（{selected.DetailCount} 品目）";
 
             modal_Detail.Tag = selected.ShId;
 
             // 確定ボタンの活性・非活性制御
             btn_ConfirmShipment.IsEnabled = (selected.ShStateFlag != 1);
-            btn_ConfirmShipment.Content = (selected.ShStateFlag == 1) ? "✔ 確定済み（出荷・在庫減算完了）" : "✔ 出荷を確定する（在庫減算）";
+            btn_ConfirmShipment.Content = (selected.ShStateFlag == 1) ? "✔ 確定済み（売上作成完了）" : "✔ 出荷を確定する（売上作成）";
 
             var details = _shipmentService.GetShipmentDetails(selected.ShId);
             detail_dg_Items.ItemsSource = details;
@@ -384,27 +238,35 @@ namespace SalesManagement_SysDev
 
         private void modal_Detail_Backdrop_Click(object sender, MouseButtonEventArgs e) => modal_Detail.Visibility = Visibility.Collapsed;
 
+        private void btn_ConfirmToolbar_Click(object sender, RoutedEventArgs e)
+        {
+            if (dg_Shipments.SelectedItem is ShipmentDisplayModel selected)
+            {
+                ExecuteConfirmShipment(selected.ShId);
+            }
+        }
+
         private void btn_ConfirmShipment_Click(object sender, RoutedEventArgs e)
         {
             if (modal_Detail.Tag is not int shId || shId <= 0) return;
+            ExecuteConfirmShipment(shId);
+        }
 
+        private void ExecuteConfirmShipment(int shId)
+        {
             var confirm = MessageBox.Show(
-                $"出荷ID: {shId} を確定しますか？\n出荷を確定すると、在庫テーブルから出荷数量分の在庫が減算されます。",
+                $"出荷ID: {shId} を確定しますか？\n出荷を確定すると、売上情報が作成されます。",
                 "出荷確定確認",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
             if (confirm != MessageBoxResult.Yes) return;
 
-            var (success, msg) = _shipmentService.UpdateShipment(
-                shId: shId,
-                emId: null,
-                finishDate: DateTime.Today,
-                stateFlag: 1);
+            var (success, msg) = _shipmentService.ConfirmShipment(shId, _loggedInEmployee?.EmId);
 
             if (success)
             {
-                MessageBox.Show("出荷を確定しました。在庫数が減算されました。", "確定完了", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(msg, "確定完了", MessageBoxButton.OK, MessageBoxImage.Information);
                 modal_Detail.Visibility = Visibility.Collapsed;
                 ExecuteSearch();
             }
@@ -426,62 +288,6 @@ namespace SalesManagement_SysDev
             modal_Hide.Tag = selected.ShId;
 
             modal_Hide.Visibility = Visibility.Visible;
-        }
-
-        private void btn_OpenDelete_Click(object sender, RoutedEventArgs e)
-        {
-            if (dg_Shipments.SelectedItem is not ShipmentDisplayModel selected)
-            {
-                MessageBox.Show("削除する出荷を選択してください。");
-                return;
-            }
-
-            var result = MessageBox.Show(
-                $"次の出荷データを完全に削除しますか？\n\n" +
-                $"出荷ID：{selected.ShId}\n" +
-                $"受注ID：{selected.OrId}\n" +
-                $"顧客名：{selected.ClName}\n\n" +
-                "この操作は取り消せません。",
-                "出荷の完全削除確認",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (result != MessageBoxResult.Yes)
-                return;
-
-            var (success, message) = _shipmentService.DeleteShipment(selected.ShId);
-
-            if (!success)
-            {
-                MessageBox.Show(message, "削除できません",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            MessageBox.Show(message, "削除完了",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-
-            if (txt_SearchShId.Text.Trim() == selected.ShId.ToString())
-            {
-                _isSelectingRow = true;
-                try
-                {
-                    txt_SearchShId.Clear();
-                    txt_SearchOrId.Clear();
-                    txt_SearchClName.Clear();
-                    if (cmb_SearchOffice.Items.Count > 0) cmb_SearchOffice.SelectedIndex = 0;
-                    txt_SearchEmName.Clear();
-                    if (cmb_SearchState.Items.Count > 0) cmb_SearchState.SelectedIndex = 0;
-                    dp_SearchDateFrom.SelectedDate = null;
-                    dp_SearchDateTo.SelectedDate = null;
-                }
-                finally
-                {
-                    _isSelectingRow = false;
-                }
-            }
-
-            ExecuteSearch();
         }
 
         private void btn_CancelHide_Click(object sender, RoutedEventArgs e) => modal_Hide.Visibility = Visibility.Collapsed;

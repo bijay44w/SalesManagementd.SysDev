@@ -22,6 +22,7 @@ namespace SalesManagement_SysDev
         private List<MPosition> _positions = new();
 
         private int _selectedEmployeeIdForHide = 0;
+        private EmployeeDisplayModel? _detailEmployee;
 
         public Employee()
         {
@@ -200,7 +201,61 @@ namespace SalesManagement_SysDev
         {
             if (dg_Employees.SelectedItem is EmployeeDisplayModel employee)
             {
-                OpenUpdateModal(employee);
+                OpenDetailModal(employee);
+            }
+        }
+
+        private void btn_DetailSelected_Click(
+            object sender, RoutedEventArgs e)
+        {
+            if (dg_Employees.SelectedItem is EmployeeDisplayModel employee)
+            {
+                OpenDetailModal(employee);
+            }
+            else
+            {
+                ShowMessage("詳細を表示する社員を選択してください。");
+            }
+        }
+
+        private void OpenDetailModal(EmployeeDisplayModel employee)
+        {
+            _detailEmployee = employee;
+            detail_txt_Subheader.Text = $"社員ID: {employee.EmId} / {employee.FlagFormatted}";
+            detail_txt_EmId.Text = employee.EmId.ToString();
+            detail_txt_Flag.Text = employee.FlagFormatted;
+            detail_txt_EmName.Text = string.IsNullOrWhiteSpace(employee.EmName) ? "-" : employee.EmName;
+            detail_txt_Position.Text = string.IsNullOrWhiteSpace(employee.PoName) ? "-" : employee.PoName;
+            detail_txt_Office.Text = string.IsNullOrWhiteSpace(employee.SoName) ? "-" : employee.SoName;
+            detail_txt_Hiredate.Text = employee.HiredateFormatted;
+            detail_txt_Phone.Text = string.IsNullOrWhiteSpace(employee.EmPhone) ? "-" : employee.EmPhone;
+            detail_txt_Hidden.Text = string.IsNullOrWhiteSpace(employee.EmHidden) ? "-" : employee.EmHidden;
+
+            modal_Detail.Visibility = Visibility.Visible;
+        }
+
+        private void btn_DetailToEdit_Click(
+            object sender, RoutedEventArgs e)
+        {
+            modal_Detail.Visibility = Visibility.Collapsed;
+            if (_detailEmployee != null)
+            {
+                OpenUpdateModal(_detailEmployee);
+            }
+        }
+
+        private void btn_CloseDetail_Click(
+            object sender, RoutedEventArgs e)
+        {
+            modal_Detail.Visibility = Visibility.Collapsed;
+        }
+
+        private void modal_Detail_Backdrop_Click(
+            object sender, MouseButtonEventArgs e)
+        {
+            if (e.OriginalSource == sender)
+            {
+                modal_Detail.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -209,9 +264,9 @@ namespace SalesManagement_SysDev
             bool selected =
                 dg_Employees.SelectedItem is EmployeeDisplayModel;
 
+            btn_DetailSelected.IsEnabled = selected;
             btn_EditSelected.IsEnabled = selected;
             btn_HideSelected.IsEnabled = selected;
-            btn_DeleteSelected.IsEnabled = selected;
         }
 
         // =========================================================
@@ -519,41 +574,6 @@ namespace SalesManagement_SysDev
             {
                 ShowMessage("非表示にする社員を選択してください。");
             }
-        }
-
-        private void btn_DeleteSelected_Click(object sender, RoutedEventArgs e)
-        {
-            if (dg_Employees.SelectedItem is not EmployeeDisplayModel selected)
-            {
-                MessageBox.Show("削除する社員を選択してください。");
-                return;
-            }
-
-            var result = MessageBox.Show(
-                $"次の社員を完全に削除しますか？\n\n" +
-                $"社員ID：{selected.EmId}\n" +
-                $"社員名：{selected.EmName}\n\n" +
-                "この操作は取り消せません。",
-                "社員の完全削除確認",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (result != MessageBoxResult.Yes)
-                return;
-
-            var (success, message) = _employeeService.DeleteEmployee(selected.EmId);
-
-            if (!success)
-            {
-                MessageBox.Show(message, "削除できません",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            MessageBox.Show(message, "削除完了",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-
-            ExecuteSearch();
         }
 
         private void OpenHideModal(EmployeeDisplayModel employee)

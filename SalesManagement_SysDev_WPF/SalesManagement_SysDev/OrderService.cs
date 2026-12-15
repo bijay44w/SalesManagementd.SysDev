@@ -403,6 +403,88 @@ namespace SalesManagement_SysDev
         }
 
         /// <summary>
+        /// 8.5 受注確定機能 (フラグ 0 -> 1 更新、T_Chumon / T_ChumonDetail 作成)
+        /// </summary>
+        public (bool Success, string Message) ConfirmOrder(int orId)
+        {
+            if (orId <= 0)
+            {
+                return (false, "対象の受注IDが正しく指定されていません。");
+            }
+
+            try
+            {
+                using var context = new SalesManagementContext();
+                using var transaction = context.Database.BeginTransaction();
+
+                var order = context.TOrders
+                    .Include(o => o.TOrderDetails)
+                    .FirstOrDefault(o => o.OrId == orId);
+
+                if (order == null)
+                {
+                    return (false, $"受注ID: {orId} が見つかりませんでした。");
+                }
+
+                if (order.OrFlag != 0)
+                {
+                    return (false, "非表示の受注は確定できません。");
+                }
+
+                if ((order.OrStateFlag ?? 0) == 1)
+                {
+                    return (false, $"受注ID: {orId} はすでに確定済みです。");
+                }
+
+                if (order.TOrderDetails == null || order.TOrderDetails.Count == 0)
+                {
+                    return (false, "受注明細が登録されていないため確定できません。");
+                }
+
+                if (context.TChumons.Any(c => c.OrId == order.OrId && c.ChFlag != 2))
+                {
+                    return (false, $"受注ID: {orId} の注文データはすでに作成されています。");
+                }
+
+                // 設計書 p.19 ②-1, ②-2: T_Chumon / T_ChumonDetail 作成
+                var chumon = new TChumon
+                {
+                    SoId = order.SoId,
+                    ClId = order.ClId,
+                    OrId = order.OrId,
+                    ChDate = DateTime.Today,
+                    ChStateFlag = 0,
+                    EmId = null,
+                    ChFlag = 0,
+                    ChHidden = null
+                };
+
+                foreach (var detail in order.TOrderDetails)
+                {
+                    chumon.TChumonDetails.Add(new TChumonDetail
+                    {
+                        PrId = detail.PrId,
+                        ChQuantity = detail.OrQuantity
+                    });
+                }
+
+                context.TChumons.Add(chumon);
+
+                // 設計書 p.19 ②-3: OrStateFlag を 0 -> 1 に変更
+                order.OrStateFlag = 1;
+
+                context.SaveChanges();
+                transaction.Commit();
+
+                return (true, $"受注ID: {orId} を確定し、注文管理（注文ID: {chumon.ChId}）へ送信しました。");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"受注確定処理中にエラーが発生しました: {ex.InnerException?.Message ?? ex.Message}");
+            }
+        }
+
+        /// <summary>
         /// 受注完全削除機能
         /// </summary>
         public (bool Success, string Message) DeleteOrder(int orId)

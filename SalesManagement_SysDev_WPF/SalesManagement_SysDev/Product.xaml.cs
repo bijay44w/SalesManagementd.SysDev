@@ -11,6 +11,7 @@ namespace SalesManagement_SysDev
     {
         private readonly ProductService _productService = new();
         private List<ProductDisplayModel> _cachedProductList = new();
+        private int _detailProductId = 0;
 
         public Product()
         {
@@ -101,9 +102,9 @@ namespace SalesManagement_SysDev
         private void UpdateMainActionButtonsState()
         {
             bool hasSelection = dg_MainProducts.SelectedItem is ProductDisplayModel;
+            btn_MainDetailSelected.IsEnabled = hasSelection;
             btn_MainEditSelected.IsEnabled = hasSelection;
             btn_MainHideSelected.IsEnabled = hasSelection;
-            btn_MainDeleteSelected.IsEnabled = hasSelection;
         }
 
         private void dg_MainProducts_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -115,8 +116,57 @@ namespace SalesManagement_SysDev
         {
             if (dg_MainProducts.SelectedItem is ProductDisplayModel selected)
             {
-                OpenProductUpdateModal(selected.PrId);
+                OpenDetailModal(selected);
             }
+        }
+
+        private void btn_MainDetailSelected_Click(object sender, RoutedEventArgs e)
+        {
+            if (dg_MainProducts.SelectedItem is ProductDisplayModel selected)
+            {
+                OpenDetailModal(selected);
+            }
+        }
+
+        private void OpenDetailModal(ProductDisplayModel selected)
+        {
+            _detailProductId = selected.PrId;
+            detail_txt_Subheader.Text = $"商品ID: {selected.PrId} / {selected.FlagFormatted}";
+            detail_txt_PrId.Text = selected.PrId.ToString();
+            detail_txt_Flag.Text = selected.FlagFormatted;
+            detail_txt_PrName.Text = string.IsNullOrWhiteSpace(selected.PrName) ? "-" : selected.PrName;
+            detail_txt_Maker.Text = string.IsNullOrWhiteSpace(selected.MaName) ? "-" : selected.MaName;
+            detail_txt_Category.Text = string.IsNullOrWhiteSpace(selected.McName)
+                ? (string.IsNullOrWhiteSpace(selected.ScName) ? "-" : selected.ScName)
+                : $"{selected.McName} / {selected.ScName}";
+            detail_txt_Price.Text = selected.PriceFormatted;
+            detail_txt_ReleaseDate.Text = selected.ReleaseDateFormatted;
+            detail_txt_ModelNumber.Text = string.IsNullOrWhiteSpace(selected.PrModelNumber) ? "-" : selected.PrModelNumber;
+            detail_txt_Color.Text = string.IsNullOrWhiteSpace(selected.PrColor) ? "-" : selected.PrColor;
+            detail_txt_SafetyStock.Text = $"{selected.PrSafetyStock:N0} 個";
+            detail_txt_Stock.Text = selected.StockFormatted;
+            detail_txt_Hidden.Text = string.IsNullOrWhiteSpace(selected.PrHidden) ? "-" : selected.PrHidden;
+
+            modal_Detail.Visibility = Visibility.Visible;
+        }
+
+        private void btn_DetailToEdit_Click(object sender, RoutedEventArgs e)
+        {
+            modal_Detail.Visibility = Visibility.Collapsed;
+            if (_detailProductId > 0)
+            {
+                OpenProductUpdateModal(_detailProductId);
+            }
+        }
+
+        private void btn_CloseDetail_Click(object sender, RoutedEventArgs e)
+        {
+            modal_Detail.Visibility = Visibility.Collapsed;
+        }
+
+        private void modal_Detail_Backdrop_Click(object sender, MouseButtonEventArgs e)
+        {
+            modal_Detail.Visibility = Visibility.Collapsed;
         }
 
         private void btn_MainNewRegister_Click(object sender, RoutedEventArgs e)
@@ -138,41 +188,6 @@ namespace SalesManagement_SysDev
             {
                 OpenProductHideModal(selected.PrId);
             }
-        }
-
-        private void btn_MainDeleteSelected_Click(object sender, RoutedEventArgs e)
-        {
-            if (dg_MainProducts.SelectedItem is not ProductDisplayModel selected)
-            {
-                MessageBox.Show("削除する商品を選択してください。");
-                return;
-            }
-
-            var result = MessageBox.Show(
-                $"次の商品を完全に削除しますか？\n\n" +
-                $"商品ID：{selected.PrId}\n" +
-                $"商品名：{selected.PrName}\n\n" +
-                "この操作は取り消せません。",
-                "商品の完全削除確認",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (result != MessageBoxResult.Yes)
-                return;
-
-            var (success, message) = _productService.DeleteProduct(selected.PrId);
-
-            if (!success)
-            {
-                MessageBox.Show(message, "削除できません",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            MessageBox.Show(message, "削除完了",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-
-            ExecuteMainSearch();
         }
 
         // =====================================================================
@@ -227,7 +242,6 @@ namespace SalesManagement_SysDev
             reg_txt_Color.Text = "";
             reg_txt_SafetyStock.Text = "0";
             reg_dp_ReleaseDate.SelectedDate = DateTime.Today;
-            reg_txt_Jcode.Text = "";
 
             modal_ProductRegister.Visibility = Visibility.Visible;
             reg_txt_PrName.Focus();
@@ -292,7 +306,7 @@ namespace SalesManagement_SysDev
                 PrModelNumber = reg_txt_ModelNumber.Text.Trim(),
                 PrColor = reg_txt_Color.Text.Trim(),
                 PrReleaseDate = releaseDate,
-                PrJcode = string.IsNullOrWhiteSpace(reg_txt_Jcode.Text) ? null : reg_txt_Jcode.Text.Trim()
+                PrJcode = null
             };
 
             var result = _productService.RegisterProduct(newProduct);
@@ -306,7 +320,6 @@ namespace SalesManagement_SysDev
                 reg_txt_ModelNumber.Text = "";
                 reg_txt_Color.Text = "";
                 reg_txt_SafetyStock.Text = "0";
-                reg_txt_Jcode.Text = "";
             }
             else
             {

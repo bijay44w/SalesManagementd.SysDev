@@ -13,6 +13,7 @@ namespace SalesManagement_SysDev
         private readonly ClientService _clientService = new();
         private List<ClientDisplayModel> _cachedList = new();
         private List<MSalesOffice> _offices = new();
+        private int _detailClientId = 0;
 
         // ClientRegister handled within Customer directly
 
@@ -109,9 +110,9 @@ namespace SalesManagement_SysDev
         private void UpdateActionButtonsState()
         {
             bool hasSelection = dg_Customers.SelectedItem is ClientDisplayModel;
+            btn_DetailSelected.IsEnabled = hasSelection;
             btn_EditSelected.IsEnabled = hasSelection;
             btn_HideSelected.IsEnabled = hasSelection;
-            btn_DeleteSelected.IsEnabled = hasSelection;
         }
 
         private void dg_Customers_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -123,8 +124,52 @@ namespace SalesManagement_SysDev
         {
             if (dg_Customers.SelectedItem is ClientDisplayModel selected)
             {
-                OpenUpdateModal(selected.ClId);
+                OpenDetailModal(selected);
             }
+        }
+
+        private void btn_DetailSelected_Click(object sender, RoutedEventArgs e)
+        {
+            if (dg_Customers.SelectedItem is ClientDisplayModel selected)
+            {
+                OpenDetailModal(selected);
+            }
+        }
+
+        private void OpenDetailModal(ClientDisplayModel selected)
+        {
+            _detailClientId = selected.ClId;
+            detail_txt_Subheader.Text = $"顧客ID: {selected.ClId} / {selected.FlagDisplay}";
+            detail_txt_ClId.Text = selected.ClId.ToString();
+            detail_txt_Flag.Text = selected.FlagDisplay;
+            detail_txt_ClName.Text = string.IsNullOrWhiteSpace(selected.ClName) ? "-" : selected.ClName;
+            detail_txt_Office.Text = string.IsNullOrWhiteSpace(selected.SoName) ? "-" : selected.SoName;
+            detail_txt_Postal.Text = string.IsNullOrWhiteSpace(selected.ClPostal) ? "-" : selected.ClPostal;
+            detail_txt_Phone.Text = string.IsNullOrWhiteSpace(selected.ClPhone) ? "-" : selected.ClPhone;
+            detail_txt_Fax.Text = string.IsNullOrWhiteSpace(selected.ClFax) ? "-" : selected.ClFax;
+            detail_txt_Address.Text = string.IsNullOrWhiteSpace(selected.ClAddress) ? "-" : selected.ClAddress;
+            detail_txt_Hidden.Text = string.IsNullOrWhiteSpace(selected.ClHidden) ? "-" : selected.ClHidden;
+
+            modal_Detail.Visibility = Visibility.Visible;
+        }
+
+        private void btn_DetailToEdit_Click(object sender, RoutedEventArgs e)
+        {
+            modal_Detail.Visibility = Visibility.Collapsed;
+            if (_detailClientId > 0)
+            {
+                OpenUpdateModal(_detailClientId);
+            }
+        }
+
+        private void btn_CloseDetail_Click(object sender, RoutedEventArgs e)
+        {
+            modal_Detail.Visibility = Visibility.Collapsed;
+        }
+
+        private void modal_Detail_Backdrop_Click(object sender, MouseButtonEventArgs e)
+        {
+            modal_Detail.Visibility = Visibility.Collapsed;
         }
 
         // =====================================================================
@@ -358,46 +403,6 @@ namespace SalesManagement_SysDev
 
             MessageBox.Show("顧客を非表示に設定しました。", "非表示完了", MessageBoxButton.OK, MessageBoxImage.Information);
             modal_Hide.Visibility = Visibility.Collapsed;
-            ExecuteSearch();
-        }
-
-        private void btn_DeleteSelected_Click(object sender, RoutedEventArgs e)
-        {
-            // 選択された顧客を取得
-            if (dg_Customers.SelectedItem is not ClientDisplayModel selected)
-            {
-                MessageBox.Show("削除する顧客を選択してください。");
-                return;
-            }
-
-            // 削除確認
-            var result = MessageBox.Show(
-                $"次の顧客を完全に削除しますか？\n\n" +
-                $"顧客ID：{selected.ClId}\n" +
-                $"顧客名：{selected.ClName}\n\n" +
-                "この操作は取り消せません。",
-                "顧客の完全削除確認",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            // 「いいえ」なら終了
-            if (result != MessageBoxResult.Yes)
-                return;
-
-            // データベースから完全削除
-            var (success, message) = _clientService.DeleteClient(selected.ClId);
-
-            if (!success)
-            {
-                MessageBox.Show(message, "削除できません",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            MessageBox.Show(message, "削除完了",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-
-            // 一覧を再読み込み
             ExecuteSearch();
         }
     }

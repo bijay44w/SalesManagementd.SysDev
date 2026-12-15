@@ -9,6 +9,7 @@ namespace SalesManagement_SysDev
 {
     public partial class Order : UserControl
     {
+        private readonly MEmployee? _loggedInEmployee;
         private readonly OrderService _orderService = new();
         private List<OrderDisplayModel> _cachedList = new();
         private List<MSalesOffice> _offices = new();
@@ -30,8 +31,13 @@ namespace SalesManagement_SysDev
             public decimal TotalPrice => UnitPrice * Quantity;
         }
 
-        public Order()
+        public Order() : this(null)
         {
+        }
+
+        public Order(MEmployee? employee)
+        {
+            _loggedInEmployee = employee;
             InitializeComponent();
             Loaded += Order_Loaded;
         }
@@ -206,12 +212,12 @@ namespace SalesManagement_SysDev
         // =====================================================================
         private void UpdateActionButtonsState()
         {
-            bool hasSelection =
-                dg_Orders.SelectedItem is OrderDisplayModel;
+            var selected = dg_Orders.SelectedItem as OrderDisplayModel;
+            bool hasSelection = selected != null;
 
             btn_DetailSelected.IsEnabled = hasSelection;
-            btn_HideSelected.IsEnabled = hasSelection;
-            btn_DeleteSelected.IsEnabled = hasSelection;
+            btn_HideSelected.IsEnabled = hasSelection && selected!.OrFlag == 0;
+            btn_ConfirmSelected.IsEnabled = hasSelection && selected!.OrFlag == 0 && (selected.OrStateFlag ?? 0) == 0;
         }
 
         private void dg_Orders_SelectionChanged(
@@ -281,10 +287,20 @@ namespace SalesManagement_SysDev
                 reg_cmb_Client.SelectedIndex = 0;
 
             if (_offices.Count > 0)
-                reg_cmb_Office.SelectedIndex = 0;
+            {
+                if (_loggedInEmployee != null && _offices.Any(o => o.SoId == _loggedInEmployee.SoId))
+                    reg_cmb_Office.SelectedValue = _loggedInEmployee.SoId;
+                else
+                    reg_cmb_Office.SelectedIndex = 0;
+            }
 
             if (_employees.Count > 0)
-                reg_cmb_Employee.SelectedIndex = 0;
+            {
+                if (_loggedInEmployee != null && _employees.Any(emp => emp.EmId == _loggedInEmployee.EmId))
+                    reg_cmb_Employee.SelectedValue = _loggedInEmployee.EmId;
+                else
+                    reg_cmb_Employee.SelectedIndex = 0;
+            }
 
             if (_products.Count > 0)
                 reg_cmb_Product.SelectedIndex = 0;
@@ -571,7 +587,10 @@ namespace SalesManagement_SysDev
                 return;
 
             detail_txt_Subheader.Text =
-                $"受注ID: {ord.OrId} (受注日: {ord.OrDateFormatted} / 状態: {ord.StateFormatted})";
+                $"受注ID: {ord.OrId} / {ord.StateFormatted}";
+
+            detail_txt_OrId.Text = ord.OrId.ToString();
+            detail_txt_State.Text = $"{ord.StateFormatted} ({ord.FlagFormatted})";
 
             detail_txt_Client.Text =
                 string.IsNullOrEmpty(ord.ClCharge)
@@ -581,6 +600,7 @@ namespace SalesManagement_SysDev
             detail_txt_OfficeEmployee.Text =
                 $"{ord.SoName} ｜ {ord.EmName}";
 
+            detail_txt_Date.Text = ord.OrDateFormatted;
             detail_txt_Total.Text = ord.TotalAmountFormatted;
 
             var details = _orderService.GetOrderDetails(orId);
@@ -625,71 +645,51 @@ namespace SalesManagement_SysDev
         }
 
         // =====================================================================
-        // 受注データの完全削除
+        // 8.5 受注確定処理（注文管理へ送信）
         // =====================================================================
-        private void btn_DeleteSelected_Click(
+        private void btn_ConfirmSelected_Click(
             object sender,
             RoutedEventArgs e)
         {
             if (dg_Orders.SelectedItem is not OrderDisplayModel selected)
             {
-                MessageBox.Show("削除する受注を選択してください。");
+                MessageBox.Show("確定する受注を選択してください。", "確認", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            var result = MessageBox.Show(
-                $"次の受注データを完全に削除しますか？\n\n" +
-                $"受注ID：{selected.OrId}\n" +
-                $"顧客名：{selected.ClName}\n" +
-                $"受注金額：{selected.TotalAmountFormatted}\n\n" +
-                "この操作は取り消せません。",
-                "受注の完全削除確認",
+            if (selected.OrFlag != 0)
+            {
+                MessageBox.Show("非表示の受注は確定できません。", "確認", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if ((selected.OrStateFlag ?? 0) == 1)
+            {
+                MessageBox.Show("この受注はすでに確定済みです。", "確認", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var confirm = MessageBox.Show(
+                $"受注ID「{selected.OrId}」（顧客: {selected.ClName}）を確定しますか？\n\n" +
+                "・受注状態フラグを 1 (確定済) に更新します。\n" +
+                "・注文テーブル (注文管理) にレコードを作成します。",
+                "受注確定確認",
                 MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
+                MessageBoxImage.Question);
 
-            if (result != MessageBoxResult.Yes)
+            if (confirm != MessageBoxResult.Yes)
                 return;
 
-            var (success, message) =
-                _orderService.DeleteOrder(selected.OrId);
-
-            if (!success)
+            var (success, message) = _orderService.ConfirmOrder(selected.OrId);
+            if (success)
             {
-                MessageBox.Show(
-                    message,
-                    "削除できません",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-                return;
+                MessageBox.Show(message, "受注確定完了", MessageBoxButton.OK, MessageBoxImage.Information);
+                ExecuteSearch();
             }
-
-            MessageBox.Show(
-                message,
-                "削除完了",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-
-            if (txt_SearchOrId.Text.Trim() == selected.OrId.ToString())
+            else
             {
-                _isSelectingRow = true;
-
-                try
-                {
-                    txt_SearchOrId.Clear();
-                    txt_SearchClName.Clear();
-                    cmb_SearchOffice.SelectedIndex = 0;
-                    txt_SearchEmName.Clear();
-                    dp_SearchDateFrom.SelectedDate = null;
-                    dp_SearchDateTo.SelectedDate = null;
-                    cmb_SearchState.SelectedIndex = 0;
-                }
-                finally
-                {
-                    _isSelectingRow = false;
-                }
+                MessageBox.Show(message, "受注確定エラー", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-
-            ExecuteSearch();
         }
 
         private void btn_CancelHide_Click(
