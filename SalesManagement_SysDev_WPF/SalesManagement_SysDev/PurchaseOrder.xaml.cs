@@ -54,6 +54,10 @@ namespace SalesManagement_SysDev
         // 商品コードと商品名の連動中フラグ
         private bool isSyncingProductSelection = false;
 
+        // メーカー選択連動中フラグ・現在選択中メーカーID
+        private bool isSyncingMakerSelection = false;
+        private int? _selectedMakerId = null;
+
         private PurchaseOrderItem editingOrder;
 
         private bool isEditMode;
@@ -267,12 +271,12 @@ namespace SalesManagement_SysDev
                     ProductId = product.PrId,
                     ProductCode = product.PrId.ToString(),
                     ProductName = product.PrName,
-                    UnitPrice = product.Price
+                    UnitPrice = product.Price,
+                    MakerId = product.MaId
                 });
             }
 
-            cmb_EditProductCode.ItemsSource = productChoices;
-            cmb_EditProductName.ItemsSource = productChoices;
+            FilterProductsByMaker(null);
         }
 
         // =========================================
@@ -366,7 +370,7 @@ namespace SalesManagement_SysDev
             return matches.Count == 1 ? matches[0] : null;
         }
 
-        private void SetSelectedProduct(PurchaseProductChoice product)
+        private void SetSelectedProduct(PurchaseProductChoice? product)
         {
             isSyncingProductSelection = true;
 
@@ -397,6 +401,77 @@ namespace SalesManagement_SysDev
             }
         }
 
+        private void FilterProductsByMaker(
+            int? makerId,
+            PurchaseProductChoice? keepProduct = null)
+        {
+            var filtered = makerId.HasValue
+                ? productChoices.Where(p => p.MakerId == makerId.Value).ToList()
+                : productChoices.ToList();
+
+            isSyncingProductSelection = true;
+            try
+            {
+                cmb_EditProductCode.ItemsSource = null;
+                cmb_EditProductCode.ItemsSource = filtered;
+                cmb_EditProductName.ItemsSource = null;
+                cmb_EditProductName.ItemsSource = filtered;
+            }
+            finally
+            {
+                isSyncingProductSelection = false;
+            }
+
+            if (keepProduct != null)
+            {
+                var matched = filtered.FirstOrDefault(
+                    p => p.ProductId == keepProduct.ProductId);
+                SetSelectedProduct(matched);
+            }
+            else
+            {
+                SetSelectedProduct(null);
+            }
+        }
+
+        private void SyncMakerFromProduct(PurchaseProductChoice product)
+        {
+            if (product == null || _selectedMakerId.HasValue)
+                return;
+
+            var matchingMaker = supplierChoices.FirstOrDefault(
+                s => s.MakerId == product.MakerId);
+
+            if (matchingMaker == null)
+            {
+                txt_EditMakerId.Text = product.MakerId.ToString();
+                ShowEditError($"メーカーID「{product.MakerId}」は無効または非表示です。");
+                return;
+            }
+
+            isSyncingMakerSelection = true;
+            try
+            {
+                var narrowedSuppliers = supplierChoices
+                    .Where(s => s.MakerId == matchingMaker.MakerId)
+                    .ToList();
+
+                cmb_EditSupplierName.ItemsSource = null;
+                cmb_EditSupplierName.ItemsSource = narrowedSuppliers;
+                cmb_EditSupplierName.SelectedItem = matchingMaker;
+                _selectedMakerId = matchingMaker.MakerId;
+                txt_EditMakerId.Text = matchingMaker.MakerId.ToString();
+            }
+            finally
+            {
+                isSyncingMakerSelection = false;
+            }
+
+            FilterProductsByMaker(matchingMaker.MakerId, product);
+            txt_EditError.Visibility = Visibility.Collapsed;
+            txt_EditError.Text = "";
+        }
+
         private void cmb_EditProductCode_SelectionChanged(
             object sender,
             SelectionChangedEventArgs e)
@@ -408,7 +483,10 @@ namespace SalesManagement_SysDev
                 as PurchaseProductChoice;
 
             if (product != null)
+            {
                 SetSelectedProduct(product);
+                SyncMakerFromProduct(product);
+            }
         }
 
         private void cmb_EditProductName_SelectionChanged(
@@ -422,7 +500,10 @@ namespace SalesManagement_SysDev
                 as PurchaseProductChoice;
 
             if (product != null)
+            {
                 SetSelectedProduct(product);
+                SyncMakerFromProduct(product);
+            }
         }
 
         private bool TryGetSelectedProductId(out int productId)
@@ -673,12 +754,24 @@ namespace SalesManagement_SysDev
 
             txt_EditTitle.Text = "発注登録";
 
-            // 仕入先選択を解除
-            cmb_EditSupplierName.SelectedItem = null;
+            // 仕入先選択・メーカーID・絞り込みを初期化
+            _selectedMakerId = null;
+            isSyncingMakerSelection = true;
+            try
+            {
+                cmb_EditSupplierName.ItemsSource = null;
+                cmb_EditSupplierName.ItemsSource = supplierChoices;
+                cmb_EditSupplierName.SelectedItem = null;
+                txt_EditMakerId.Text = "";
+            }
+            finally
+            {
+                isSyncingMakerSelection = false;
+            }
 
             dp_EditOrderDate.SelectedDate = DateTime.Today;
 
-            SetSelectedProduct(null);
+            FilterProductsByMaker(null);
 
             txt_EditQuantity.Text = "1";
 
@@ -785,12 +878,21 @@ namespace SalesManagement_SysDev
                         return;
                     }
 
+                    if (_selectedMakerId.HasValue && product.MaId != _selectedMakerId.Value)
+                    {
+                        ShowEditError(
+                            "選択中のメーカーに登録されていない商品は追加できません。");
+
+                        return;
+                    }
+
                     editingDetails.Add(
                         new PurchaseOrderDetailItem
                         {
                             ProductId = product.PrId,
                             ProductCode = product.PrId.ToString(),
                             ProductName = product.PrName,
+                            MakerId = product.MaId,
                             Quantity = quantity,
                             UnitPrice = product.Price
                         });
@@ -964,6 +1066,14 @@ namespace SalesManagement_SysDev
                                 "商品ID「"
                                 + detail.ProductId
                                 + "」が見つからないか、非表示です。");
+
+                            return;
+                        }
+
+                        if (product.MaId != makerId)
+                        {
+                            ShowEditError(
+                                $"商品「{product.PrName}」は選択されたメーカーに登録されていません。");
 
                             return;
                         }
@@ -1491,15 +1601,98 @@ namespace SalesManagement_SysDev
             object sender,
             SelectionChangedEventArgs e)
         {
+            if (isSyncingMakerSelection)
+                return;
+
             var selectedSupplier =
                 cmb_EditSupplierName.SelectedItem
                 as PurchaseSupplierChoice;
 
             if (selectedSupplier == null)
+            {
+                _selectedMakerId = null;
+                txt_EditMakerId.Text = "";
+                FilterProductsByMaker(null);
                 return;
+            }
 
-            // 選択されたメーカーIDを取得
-            int makerId = selectedSupplier.MakerId;
+            if (editingDetails.Any(d => d.MakerId != selectedSupplier.MakerId))
+            {
+                var confirm = MessageBox.Show(
+                    "別のメーカーを選択すると、現在追加されている発注明細がクリアされます。よろしいですか？",
+                    "メーカー変更確認",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (confirm != MessageBoxResult.Yes)
+                {
+                    isSyncingMakerSelection = true;
+                    try
+                    {
+                        cmb_EditSupplierName.SelectedItem = supplierChoices
+                            .FirstOrDefault(s => s.MakerId == _selectedMakerId);
+                    }
+                    finally
+                    {
+                        isSyncingMakerSelection = false;
+                    }
+                    return;
+                }
+
+                editingDetails.Clear();
+                RefreshDetailGrid();
+            }
+
+            _selectedMakerId = selectedSupplier.MakerId;
+            txt_EditMakerId.Text = selectedSupplier.MakerId.ToString();
+
+            var currentProduct = (cmb_EditProductCode.SelectedItem as PurchaseProductChoice)
+                ?? (cmb_EditProductName.SelectedItem as PurchaseProductChoice);
+            var keepProduct = (currentProduct != null && currentProduct.MakerId == selectedSupplier.MakerId)
+                ? currentProduct
+                : null;
+
+            FilterProductsByMaker(selectedSupplier.MakerId, keepProduct);
+            txt_EditError.Visibility = Visibility.Collapsed;
+            txt_EditError.Text = "";
+        }
+
+        private void btn_ClearEditMaker_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (editingDetails.Count > 0)
+            {
+                var confirm = MessageBox.Show(
+                    "メーカー選択を解除すると、現在追加されている発注明細がクリアされます。よろしいですか？",
+                    "選択解除確認",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (confirm != MessageBoxResult.Yes)
+                    return;
+
+                editingDetails.Clear();
+                RefreshDetailGrid();
+            }
+
+            _selectedMakerId = null;
+            isSyncingMakerSelection = true;
+            try
+            {
+                cmb_EditSupplierName.ItemsSource = null;
+                cmb_EditSupplierName.ItemsSource = supplierChoices;
+                cmb_EditSupplierName.SelectedItem = null;
+                txt_EditMakerId.Text = "";
+            }
+            finally
+            {
+                isSyncingMakerSelection = false;
+            }
+
+            FilterProductsByMaker(null);
+            txt_EditError.Visibility = Visibility.Collapsed;
+            txt_EditError.Text = "";
         }
 
         // =========================================
@@ -1681,6 +1874,8 @@ namespace SalesManagement_SysDev
         public string ProductName { get; set; }
 
         public decimal UnitPrice { get; set; }
+
+        public int MakerId { get; set; }
     }
 
     // =============================================
@@ -1743,6 +1938,8 @@ namespace SalesManagement_SysDev
         public string ProductCode { get; set; }
 
         public string ProductName { get; set; }
+
+        public int MakerId { get; set; }
 
         public int Quantity { get; set; }
 

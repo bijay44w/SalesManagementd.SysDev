@@ -588,28 +588,70 @@
                           Margin="0,0,0,14">
 
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="18"/>
-                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="0.7*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="1.7*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="1.1*"/>
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
+
+                            <TextBlock Text="メーカーID"
+                                       FontWeight="SemiBold"
+                                       Foreground="#243B5A"
+                                       Margin="0,0,0,5"/>
+
+                            <TextBox x:Name="txt_EditMakerId"
+                                     Height="35"
+                                     Padding="8,0"
+                                     FontSize="14"
+                                     VerticalContentAlignment="Center"
+                                     IsReadOnly="True"
+                                     Background="#E2E8F0"
+                                     Foreground="#0F172A"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
 
                             <TextBlock Text="仕入先名（メーカー）"
                                        FontWeight="SemiBold"
                                        Foreground="#243B5A"
                                        Margin="0,0,0,5"/>
 
-                            <ComboBox x:Name="cmb_EditSupplierName"
-                                      Height="35"
-                                      FontSize="14"
-                                      IsEditable="False"
-                                      DisplayMemberPath="MaName"
-                                      SelectedValuePath="MaName"
-                                      SelectionChanged="cmb_EditSupplierName_SelectionChanged"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <ComboBox x:Name="cmb_EditSupplierName"
+                                          Grid.Column="0"
+                                          Height="35"
+                                          FontSize="14"
+                                          IsEditable="False"
+                                          DisplayMemberPath="MaName"
+                                          SelectedValuePath="MakerId"
+                                          SelectionChanged="cmb_EditSupplierName_SelectionChanged"/>
+
+                                <Button x:Name="btn_ClearEditMaker"
+                                        Grid.Column="2"
+                                        Content="解除"
+                                        Height="35"
+                                        Width="48"
+                                        Background="#E2E8F0"
+                                        Foreground="#334155"
+                                        BorderBrush="#CBD5E1"
+                                        BorderThickness="1"
+                                        FontSize="12"
+                                        Cursor="Hand"
+                                        ToolTip="メーカーの選択・絞り込みを解除します"
+                                        Click="btn_ClearEditMaker_Click"/>
+                            </Grid>
                         </StackPanel>
 
-                        <StackPanel Grid.Column="2">
+                        <StackPanel Grid.Column="4">
 
                             <TextBlock Text="発注日"
                                        FontWeight="SemiBold"
@@ -617,7 +659,7 @@
                                        Margin="0,0,0,5"/>
 
                             <DatePicker x:Name="dp_EditOrderDate"
-                                        Height="32"/>
+                                        Height="35"/>
                         </StackPanel>
                     </Grid>
 
