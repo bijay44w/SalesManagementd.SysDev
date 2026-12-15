@@ -595,57 +595,9 @@ namespace SalesManagement_SysDev
             }
         }
 
-
-        private void ShowOrderView()
-        {
-            currentView = "Order";
-
-            dg_MainOrders.Visibility = Visibility.Visible;
-            dg_MainReceivings.Visibility = Visibility.Collapsed;
-            dg_MainStocks.Visibility = Visibility.Collapsed;
-
-            btn_MainNewRegister.IsEnabled = true;
-
-            DisplayOrders();
-
-            UpdateSelectionButtons();
-        }
-
         // =========================================
-        // 入庫一覧に切り替え
+        // 発注一覧に切り替え
         // =========================================
-
-        private void btn_MainShowReceiving_Click(object sender,RoutedEventArgs e)
-        {
-            var home = Window.GetWindow(this) as F_Home;
-            if (home != null)
-            {
-                home.NavigateToTag("11"); // 入庫管理へ遷移
-            }
-        }
-
-        // =========================================
-        // 在庫一覧に切り替え
-        // =========================================
-
-        private void btn_MainShowStock_Click(object sender, RoutedEventArgs e)
-        {
-            var home = Window.GetWindow(this) as F_Home;
-            if (home != null)
-            {
-                home.NavigateToTag("05"); // 在庫管理へ
-            }
-        }
-
-        private void DisableOrderActionButtons()
-        {
-            btn_MainNewRegister.IsEnabled = false;
-            btn_MainEditSelected.IsEnabled = false;
-            btn_MainHideSelected.IsEnabled = false;
-            if (btn_MainDeleteSelected != null)
-                btn_MainDeleteSelected.IsEnabled = false;
-            btn_MainReceiveSelected.IsEnabled = false;
-        }
 
         // =========================================
         // 検索
@@ -749,15 +701,24 @@ namespace SalesManagement_SysDev
         // 編集
         // =========================================
 
-        private void btn_MainEditSelected_Click(
-            object sender,
-            RoutedEventArgs e)
+        private void ShowOrderView()
         {
-            if (currentView == "Order")
-            {
-                OpenEditDialog();
-            }
+            currentView = "Order";
+
+            dg_MainOrders.Visibility = Visibility.Visible;
+            dg_MainReceivings.Visibility = Visibility.Collapsed;
+            dg_MainStocks.Visibility = Visibility.Collapsed;
+
+            btn_MainNewRegister.IsEnabled = true;
+
+            DisplayOrders();
+
+            UpdateSelectionButtons();
         }
+
+        // =========================================
+        // 発注詳細（ダブルクリック）
+        // =========================================
 
         private void dg_MainOrders_MouseDoubleClick(
             object sender,
@@ -768,83 +729,6 @@ namespace SalesManagement_SysDev
             {
                 OpenDetailModal(selectedOrder);
             }
-        }
-
-        private void OpenEditDialog()
-        {
-            var selectedOrder =
-                dg_MainOrders.SelectedItem as PurchaseOrderItem;
-
-            if (selectedOrder == null)
-                return;
-
-            if (selectedOrder.ManagementFlag != VisibleFlag)
-            {
-                MessageBox.Show(
-                    "非表示の発注情報は編集できません。",
-                    "編集不可",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            if (selectedOrder.WarehouseReceivedFlag == ReceivedFlag)
-            {
-                MessageBox.Show(
-                    "入庫済みの発注情報は編集できません。",
-                    "編集不可",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            isEditMode = true;
-            editingOrder = selectedOrder;
-
-            editingDetails = selectedOrder.Details
-                .Select(x => new PurchaseOrderDetailItem
-                {
-                    DatabaseDetailId = x.DatabaseDetailId,
-                    ProductId = x.ProductId,
-                    ProductCode = x.ProductCode,
-                    ProductName = x.ProductName,
-                    Quantity = x.Quantity,
-                    UnitPrice = x.UnitPrice
-                })
-                .ToList();
-
-            txt_EditTitle.Text = "発注情報編集";
-
-            // 登録済みのメーカーを選択状態にする
-            cmb_EditSupplierName.SelectedItem =
-                supplierChoices.FirstOrDefault(
-                    x => x.MakerId == selectedOrder.MaId);
-
-            dp_EditOrderDate.SelectedDate =
-                selectedOrder.OrderDate;
-
-            cmb_EditOrderStatus.SelectedIndex =
-                selectedOrder.WarehouseReceivedFlag == ReceivedFlag
-                    ? 3
-                    : 2;
-
-            SetSelectedProduct(null);
-
-            txt_EditQuantity.Text = "1";
-
-            dg_EditDetails.ItemsSource = null;
-            dg_EditDetails.ItemsSource = editingDetails;
-
-            UpdateEditTotal();
-
-            txt_EditError.Visibility = Visibility.Collapsed;
-            txt_EditError.Text = "";
-
-            btn_EditSave.Content = "更新";
-
-            modal_OrderEdit.Visibility = Visibility.Visible;
         }
 
         // =========================================
@@ -1357,91 +1241,6 @@ namespace SalesManagement_SysDev
         // 発注完全削除
         // =========================================
 
-        private void btn_MainDeleteSelected_Click(
-            object sender,
-            RoutedEventArgs e)
-        {
-            if (currentView != "Order")
-                return;
-
-            var selectedOrder =
-                dg_MainOrders.SelectedItem as PurchaseOrderItem;
-
-            if (selectedOrder == null)
-            {
-                MessageBox.Show(
-                    "削除する発注情報を選択してください。",
-                    "確認",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-                return;
-            }
-
-            var result = MessageBox.Show(
-                $"次の発注データを完全に削除しますか？\n\n" +
-                $"発注ID：{selectedOrder.OrderId}\n" +
-                $"仕入先名：{selectedOrder.SupplierName}\n" +
-                $"発注金額：{selectedOrder.TotalAmount:N0} 円\n\n" +
-                "この操作は取り消せません。",
-                "発注の完全削除確認",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (result != MessageBoxResult.Yes)
-                return;
-
-            try
-            {
-                using var context = new SalesManagementContext();
-                var entity = context.THattyus
-                    .Include(h => h.THattyuDetails)
-                    .FirstOrDefault(x => x.HaId == selectedOrder.DatabaseId);
-
-                if (entity == null)
-                {
-                    MessageBox.Show("発注情報が見つかりません。");
-                    ReloadAndDisplay();
-                    return;
-                }
-
-                bool hasReceiving = context.TWarehousings.Any(w => w.HaId == entity.HaId) ||
-                                    entity.WaWarehouseFlag == ReceivedFlag;
-                if (hasReceiving)
-                {
-                    MessageBox.Show(
-                        "この発注には入庫データが存在するため、完全削除できません。\n非表示機能を使用してください。",
-                        "削除できません",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
-                    return;
-                }
-
-                if (entity.THattyuDetails != null && entity.THattyuDetails.Any())
-                {
-                    context.THattyuDetails.RemoveRange(entity.THattyuDetails);
-                }
-
-                context.THattyus.Remove(entity);
-                context.SaveChanges();
-
-                MessageBox.Show(
-                    $"発注「{selectedOrder.OrderId}」を完全に削除しました。",
-                    "削除完了",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-
-                ReloadAndDisplay();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "発注情報の削除中にエラーが発生しました。\n" + ex.Message,
-                    "DBエラー",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
-        }
-
         // =========================================
         // 入庫確定
         // =========================================
@@ -1601,8 +1400,8 @@ namespace SalesManagement_SysDev
                     var warehousing = new TWarehousing
                     {
                         HaId = order.HaId,
-                        EmId = LoggedInEmployeeId,
-                        WaDate = DateTime.Now,
+                        EmId = null,
+                        WaDate = null,
                         WaShelfFlag = 0,
                         WaHidden = null,
                         WaFlag = WarehousingVisibleFlag
@@ -1782,22 +1581,10 @@ namespace SalesManagement_SysDev
                 btn_MainDetailSelected.IsEnabled = hasSelection;
             }
 
-            if (btn_MainEditSelected != null)
-            {
-                btn_MainEditSelected.IsEnabled =
-                    isVisible && isNotReceived;
-            }
-
             if (btn_MainHideSelected != null)
             {
                 btn_MainHideSelected.IsEnabled =
                     isVisible;
-            }
-
-            if (btn_MainDeleteSelected != null)
-            {
-                btn_MainDeleteSelected.IsEnabled =
-                    hasSelection;
             }
 
             if (btn_MainReceiveSelected != null)
@@ -1824,10 +1611,12 @@ namespace SalesManagement_SysDev
         {
             if (order == null) return;
 
-            detail_txt_OrderId.Text = $"発注ID: {order.OrderId} (ID: {order.DatabaseId})";
-            detail_txt_Supplier.Text = $"仕入先: {order.SupplierName}";
-            detail_txt_Date.Text = $"発注日: {order.OrderDate:yyyy/MM/dd}";
-            detail_txt_Status.Text = $"状態: {order.OrderStatus} (合計: {order.TotalAmount:N0} 円)";
+            detail_txt_Subheader.Text = $"発注ID: {order.OrderId} / {order.OrderStatus}";
+            detail_txt_OrderId.Text = $"{order.OrderId} (内部ID: {order.DatabaseId})";
+            detail_txt_Status.Text = $"{order.OrderStatus} / {order.WarehouseReceivedText}";
+            detail_txt_Supplier.Text = order.SupplierName;
+            detail_txt_Date.Text = $"{order.OrderDate:yyyy/MM/dd}";
+            detail_txt_Total.Text = $"{order.TotalAmount:N0} 円";
 
             try
             {

@@ -335,9 +335,9 @@ namespace SalesManagement_SysDev
             => RegisterArrival(null, prId, quantity, arDate, arFlag, arHidden);
 
         /// <summary>
-        /// 入荷検品確定（ArStateFlag を 0 → 1 に更新）
+        /// 入荷検品確定（ArStateFlag を 0 → 1 に更新し、T_Shipment（未確定）を作成）
         /// </summary>
-        public (bool Success, string Message) ConfirmArrival(int arId)
+        public (bool Success, string Message) ConfirmArrival(int arId, int? emId = null)
         {
             if (arId <= 0)
                 return (false, "確定対象の入荷IDが正しくありません。");
@@ -345,17 +345,62 @@ namespace SalesManagement_SysDev
             try
             {
                 using var ctx = new SalesManagementContext();
-                var arrival = ctx.TArrivals.FirstOrDefault(a => a.ArId == arId);
+                using var tx = ctx.Database.BeginTransaction();
+
+                var arrival = ctx.TArrivals
+                    .Include(a => a.TArrivalDetails)
+                    .FirstOrDefault(a => a.ArId == arId);
                 if (arrival == null)
                     return (false, $"入荷ID: {arId} のデータが見つかりません。");
+
+                if (arrival.ArFlag == 2)
+                    return (false, $"入荷ID: {arId} は非表示設定のため確定できません。");
 
                 if (arrival.ArStateFlag == 1)
                     return (false, $"入荷ID: {arId} は既に検品確定済みです。");
 
-                arrival.ArStateFlag = 1; // 検品確定
-                ctx.SaveChanges();
+                if (arrival.TArrivalDetails.Count == 0)
+                    return (false, $"入荷ID: {arId} に明細データが存在しないため確定できません。");
 
-                return (true, $"入荷ID: {arId} の検品を確定しました。");
+                // 次の出荷工程レコードが未作成なら T_Shipment / T_ShipmentDetail を作成（EmId/ShFinishDate は null、ShStateFlag=0）
+                bool shipmentExists = ctx.TShipments.Any(s => s.OrId == arrival.OrId && s.ShFlag != 2);
+                if (!shipmentExists)
+                {
+                    var shipment = new TShipment
+                    {
+                        ClId = arrival.ClId,
+                        SoId = arrival.SoId,
+                        EmId = null,
+                        OrId = arrival.OrId,
+                        ShFinishDate = null,
+                        ShStateFlag = 0,
+                        ShFlag = 0,
+                        ShHidden = null
+                    };
+                    ctx.TShipments.Add(shipment);
+                    ctx.SaveChanges();
+
+                    foreach (var d in arrival.TArrivalDetails)
+                    {
+                        if (!d.PrId.HasValue || !d.ArQuantity.HasValue) continue;
+                        ctx.TShipmentDetails.Add(new TShipmentDetail
+                        {
+                            ShId = shipment.ShId,
+                            PrId = d.PrId.Value,
+                            ShQuantity = d.ArQuantity.Value
+                        });
+                    }
+                }
+
+                arrival.ArStateFlag = 1; // 検品確定
+                arrival.ArDate = DateTime.Today;
+                if (emId.HasValue)
+                    arrival.EmId = emId.Value;
+
+                ctx.SaveChanges();
+                tx.Commit();
+
+                return (true, $"入荷ID: {arId} の検品を確定し、出荷情報（未確定）を作成しました。");
             }
             catch (Exception ex)
             {
@@ -472,6 +517,7 @@ namespace SalesManagement_SysDev
     public partial class Arrival : UserControl
     {
         private readonly ArrivalService _service = new();
+        private readonly MEmployee? _loggedInEmployee;
         private List<ArrivalDisplayModel> _cachedList = new();
         private bool _isSelectingRow = false;
 
@@ -479,6 +525,11 @@ namespace SalesManagement_SysDev
         {
             InitializeComponent();
             Loaded += Arrival_Loaded;
+        }
+
+        public Arrival(MEmployee? employee) : this()
+        {
+            _loggedInEmployee = employee;
         }
 
         private void Arrival_Loaded(object sender, RoutedEventArgs e)
@@ -571,9 +622,7 @@ namespace SalesManagement_SysDev
             var selected = dg_Arrivals.SelectedItem as ArrivalDisplayModel;
             bool has = selected != null;
             btn_DetailSelected.IsEnabled = has;
-            btn_EditSelected.IsEnabled = has;
             btn_HideSelected.IsEnabled = has;
-            btn_DeleteSelected.IsEnabled = has;
             btn_ConfirmArrival.IsEnabled = has && (selected?.ArStateFlag != 1);
         }
 
@@ -602,10 +651,13 @@ namespace SalesManagement_SysDev
                     return;
                 }
 
+                string stateText = arrival.ArStateFlag == 1 ? "検品確定済" : "未検品";
+                detail_txt_Subheader.Text = $"入荷ID: {arrival.ArId} / {stateText}";
                 detail_txt_ArId.Text = $"入荷ID: {arrival.ArId} (受注ID: {arrival.OrId})";
-                detail_txt_Client.Text = $"顧客名: {arrival.Cl?.ClName ?? $"顧客ID: {arrival.ClId}"}";
-                detail_txt_Date.Text = $"入荷日: {arrival.ArDate:yyyy/MM/dd}";
-                detail_txt_Office.Text = $"営業所: {arrival.So?.SoName ?? $"営業所ID: {arrival.SoId}"}";
+                detail_txt_State.Text = stateText;
+                detail_txt_Client.Text = arrival.Cl?.ClName ?? $"顧客ID: {arrival.ClId}";
+                detail_txt_Office.Text = arrival.So?.SoName ?? $"営業所ID: {arrival.SoId}";
+                detail_txt_Date.Text = arrival.ArDate.HasValue ? $"{arrival.ArDate:yyyy/MM/dd}" : "未確定";
 
                 var details = context.TArrivalDetails
                     .AsNoTracking()
@@ -662,7 +714,7 @@ namespace SalesManagement_SysDev
 
             if (confirm != MessageBoxResult.Yes) return;
 
-            var result = _service.ConfirmArrival(selected.ArId);
+            var result = _service.ConfirmArrival(selected.ArId, _loggedInEmployee?.EmId);
             if (result.Success)
             {
                 MessageBox.Show(result.Message, "検品確定完了", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -727,245 +779,12 @@ namespace SalesManagement_SysDev
         // =====================================================================
         // ツールバーボタン
         // =====================================================================
-        private void btn_NewRegister_Click(object sender, RoutedEventArgs e)
-            => OpenRegisterModal();
-
-        private void btn_EditSelected_Click(object sender, RoutedEventArgs e)
-        {
-            if (dg_Arrivals.SelectedItem is ArrivalDisplayModel selected)
-                OpenUpdateModal(selected.ArDetailId);
-            else
-                MessageBox.Show("一覧から編集する入荷を選択してください。", "案内", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
         private void btn_HideSelected_Click(object sender, RoutedEventArgs e)
         {
             if (dg_Arrivals.SelectedItem is ArrivalDisplayModel selected)
                 OpenHideModal(selected);
             else
                 MessageBox.Show("一覧から非表示にする入荷を選択してください。", "案内", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        // =====================================================================
-        // 入荷登録 モーダル
-        // =====================================================================
-        private void OpenRegisterModal()
-        {
-            border_RegErrorAlert.Visibility = Visibility.Collapsed;
-            border_RegSuccessAlert.Visibility = Visibility.Collapsed;
-
-            var orders = _service.GetOrderSelectList();
-            reg_cmb_Order.ItemsSource = orders;
-            if (orders.Count > 0)
-                reg_cmb_Order.SelectedIndex = 0;
-
-            var products = _service.GetProductSelectList();
-            reg_cmb_Product.ItemsSource = products;
-            if (products.Count > 0) reg_cmb_Product.SelectedIndex = 0;
-
-            reg_txt_Quantity.Text = "1";
-            reg_dp_ArDate.SelectedDate = DateTime.Today;
-            reg_cmb_Flag.SelectedIndex = 0;
-            reg_txt_Hidden.Text = string.Empty;
-
-            modal_ArrivalRegister.Visibility = Visibility.Visible;
-            reg_txt_Quantity.Focus();
-        }
-
-        private void reg_cmb_Order_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (reg_cmb_Order.SelectedItem is ArrivalOrderSelectModel order && order.ProductIds.Count > 0)
-            {
-                var products = _service.GetProductSelectList();
-                // 受注に含まれる商品があれば優先選択
-                var matched = products.FirstOrDefault(p => order.ProductIds.Contains(p.PrId));
-                if (matched != null)
-                {
-                    reg_cmb_Product.SelectedValue = matched.PrId;
-                }
-            }
-        }
-
-        private void btn_CloseArrivalRegister_Click(object sender, RoutedEventArgs e)
-            => modal_ArrivalRegister.Visibility = Visibility.Collapsed;
-
-        private void modal_ArrivalRegister_Backdrop_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-            => modal_ArrivalRegister.Visibility = Visibility.Collapsed;
-
-        private void btn_ExecuteArrivalRegister_Click(object sender, RoutedEventArgs e)
-        {
-            border_RegErrorAlert.Visibility = Visibility.Collapsed;
-            border_RegSuccessAlert.Visibility = Visibility.Collapsed;
-
-            int? orId = reg_cmb_Order.SelectedValue as int?;
-
-            if (reg_cmb_Product.SelectedValue is not int prId || prId <= 0)
-            {
-                ShowRegError("商品を選択してください。");
-                return;
-            }
-
-            if (!int.TryParse(reg_txt_Quantity.Text.Trim(), out int qty) || qty <= 0)
-            {
-                ShowRegError("入荷数量は1以上の整数を入力してください。");
-                return;
-            }
-
-            if (reg_dp_ArDate.SelectedDate == null)
-            {
-                ShowRegError("入荷日を選択してください。");
-                return;
-            }
-
-            int flag = GetSelectedTag(reg_cmb_Flag);
-            string? hidden = string.IsNullOrWhiteSpace(reg_txt_Hidden.Text) ? null : reg_txt_Hidden.Text.Trim();
-
-            var result = _service.RegisterArrival(orId, prId, qty, reg_dp_ArDate.SelectedDate.Value, flag, hidden);
-            if (result.Success)
-            {
-                ShowRegSuccess(result.Message);
-                reg_txt_Quantity.Text = "1";
-                reg_txt_Hidden.Text = string.Empty;
-                ExecuteSearch();
-            }
-            else
-            {
-                ShowRegError(result.Message);
-            }
-        }
-
-        private void ShowRegError(string msg)
-        {
-            txt_RegErrorMessage.Text = msg;
-            border_RegErrorAlert.Visibility = Visibility.Visible;
-        }
-
-        private void ShowRegSuccess(string msg)
-        {
-            txt_RegSuccessMessage.Text = msg;
-            border_RegSuccessAlert.Visibility = Visibility.Visible;
-        }
-
-        // =====================================================================
-        // 入荷更新 モーダル
-        // =====================================================================
-        private void OpenUpdateModal(int arDetailId)
-        {
-            border_UpdErrorAlert.Visibility = Visibility.Collapsed;
-            border_UpdSuccessAlert.Visibility = Visibility.Collapsed;
-
-            var products = _service.GetProductSelectList();
-            upd_cmb_Product.ItemsSource = products;
-
-            upd_txt_SearchArId.Text = arDetailId.ToString();
-            ClearUpdateForm();
-
-            modal_ArrivalUpdate.Visibility = Visibility.Visible;
-
-            if (arDetailId > 0)
-                LoadArrivalForUpdate(arDetailId);
-            else
-                upd_txt_SearchArId.Focus();
-        }
-
-        private void ClearUpdateForm()
-        {
-            upd_txt_Quantity.Text = string.Empty;
-            upd_dp_ArDate.SelectedDate = null;
-            upd_cmb_Flag.SelectedIndex = 0;
-            upd_txt_Hidden.Text = string.Empty;
-        }
-
-        private void upd_txt_SearchArId_KeyUp(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter) btn_LoadArrivalForUpdate_Click(sender, e);
-        }
-
-        private void btn_LoadArrivalForUpdate_Click(object sender, RoutedEventArgs e)
-        {
-            border_UpdErrorAlert.Visibility = Visibility.Collapsed;
-            border_UpdSuccessAlert.Visibility = Visibility.Collapsed;
-
-            if (!int.TryParse(upd_txt_SearchArId.Text.Trim(), out int arDetailId) || arDetailId <= 0)
-            {
-                ShowUpdError("有効な入荷明細IDを半角数値で入力してください。");
-                return;
-            }
-            LoadArrivalForUpdate(arDetailId);
-        }
-
-        private void LoadArrivalForUpdate(int arDetailId)
-        {
-            var data = _service.GetArrivalDetailById(arDetailId);
-            if (data == null)
-            {
-                ShowUpdError($"入荷明細ID: {arDetailId} のデータが見つかりません。");
-                ClearUpdateForm();
-                return;
-            }
-
-            upd_txt_SearchArId.Text = data.ArDetailId.ToString();
-            upd_cmb_Product.SelectedValue = data.PrId;
-            upd_txt_Quantity.Text = data.ArQuantity?.ToString() ?? "0";
-            upd_dp_ArDate.SelectedDate = data.ArDate;
-            upd_cmb_Flag.SelectedIndex = data.ArFlag == 2 ? 1 : 0;
-            upd_txt_Hidden.Text = data.ArHidden ?? string.Empty;
-        }
-
-        private void btn_CloseArrivalUpdate_Click(object sender, RoutedEventArgs e)
-            => modal_ArrivalUpdate.Visibility = Visibility.Collapsed;
-
-        private void modal_ArrivalUpdate_Backdrop_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-            => modal_ArrivalUpdate.Visibility = Visibility.Collapsed;
-
-        private void btn_ExecuteArrivalUpdate_Click(object sender, RoutedEventArgs e)
-        {
-            border_UpdErrorAlert.Visibility = Visibility.Collapsed;
-            border_UpdSuccessAlert.Visibility = Visibility.Collapsed;
-
-            if (!int.TryParse(upd_txt_SearchArId.Text.Trim(), out int arDetailId) || arDetailId <= 0)
-            {
-                ShowUpdError("更新対象の入荷明細IDを入力して情報を呼び出してください。");
-                return;
-            }
-
-            if (upd_cmb_Product.SelectedValue is not int prId || prId <= 0)
-            {
-                ShowUpdError("商品を選択してください。");
-                return;
-            }
-
-            if (!int.TryParse(upd_txt_Quantity.Text.Trim(), out int qty) || qty <= 0)
-            {
-                ShowUpdError("入荷数量は1以上の整数を入力してください。");
-                return;
-            }
-
-            int flag = GetSelectedTag(upd_cmb_Flag);
-            string? hidden = string.IsNullOrWhiteSpace(upd_txt_Hidden.Text) ? null : upd_txt_Hidden.Text.Trim();
-
-            var result = _service.UpdateArrival(arDetailId, prId, qty, upd_dp_ArDate.SelectedDate, flag, hidden);
-            if (result.Success)
-            {
-                ShowUpdSuccess(result.Message);
-                ExecuteSearch();
-            }
-            else
-            {
-                ShowUpdError(result.Message);
-            }
-        }
-
-        private void ShowUpdError(string msg)
-        {
-            txt_UpdErrorMessage.Text = msg;
-            border_UpdErrorAlert.Visibility = Visibility.Visible;
-        }
-
-        private void ShowUpdSuccess(string msg)
-        {
-            txt_UpdSuccessMessage.Text = msg;
-            border_UpdSuccessAlert.Visibility = Visibility.Visible;
         }
 
         // =====================================================================
@@ -1034,69 +853,6 @@ namespace SalesManagement_SysDev
             border_HideSuccessAlert.Visibility = Visibility.Visible;
         }
 
-        // =====================================================================
-        // ヘルパー
-        // =====================================================================
-        private static int GetSelectedTag(ComboBox cmb)
-        {
-            if (cmb.SelectedItem is ComboBoxItem item && item.Tag != null)
-            {
-                if (int.TryParse(item.Tag.ToString(), out int val)) return val;
-            }
-            return 0;
-        }
-
-        private void btn_DeleteSelected_Click(object sender, RoutedEventArgs e)
-        {
-            if (dg_Arrivals.SelectedItem is not ArrivalDisplayModel selected)
-            {
-                MessageBox.Show("削除する入荷情報を選択してください。");
-                return;
-            }
-
-            var result = MessageBox.Show(
-                $"次の入荷データを完全に削除しますか？\n\n" +
-                $"入荷ID：{selected.ArId}\n" +
-                $"商品名：{selected.PrName}\n" +
-                $"数量：{selected.ArQuantityFormatted}\n\n" +
-                "この操作は取り消せません。",
-                "入荷データの完全削除確認",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (result != MessageBoxResult.Yes)
-                return;
-
-            var (success, message) = _service.DeleteArrival(selected.ArId, selected.ArDetailId);
-            if (!success)
-            {
-                MessageBox.Show(message, "削除エラー", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
-            MessageBox.Show(message, "削除完了", MessageBoxButton.OK, MessageBoxImage.Information);
-
-            if (txt_SearchArId.Text.Trim() == selected.ArId.ToString())
-            {
-                _isSelectingRow = true;
-                try
-                {
-                    txt_SearchArId.Clear();
-                    txt_SearchPrId.Clear();
-                    txt_SearchPrName.Clear();
-                    cmb_SearchMaker.SelectedIndex = 0;
-                    dp_SearchDateFrom.SelectedDate = null;
-                    dp_SearchDateTo.SelectedDate = null;
-                    cmb_SearchStatus.SelectedIndex = 0;
-                }
-                finally
-                {
-                    _isSelectingRow = false;
-                }
-            }
-
-            ExecuteSearch();
-        }
     }
 
     public class ArrivalDetailDisplayModel

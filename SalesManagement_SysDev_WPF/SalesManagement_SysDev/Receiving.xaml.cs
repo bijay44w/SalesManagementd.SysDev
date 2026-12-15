@@ -17,10 +17,7 @@ namespace SalesManagement_SysDev
         private const int HiddenFlag = 2;
         private const int ShelvedFlag = 1;
 
-        private bool _isEditing;
-        private bool _loadingCombo;
-        private int? _editingWaId;
-        private int? _editingWaDetailId;
+        private readonly MEmployee? _loggedInEmployee;
         private bool _isSelectingRow = false;
 
         public Receiving()
@@ -28,6 +25,11 @@ namespace SalesManagement_SysDev
             InitializeComponent();
             chk_IncludeHidden.Unchecked += chk_IncludeHidden_Unchecked;
             LoadWarehousings();
+        }
+
+        public Receiving(MEmployee? employee) : this()
+        {
+            _loggedInEmployee = employee;
         }
 
         /// <summary>
@@ -192,9 +194,7 @@ namespace SalesManagement_SysDev
         {
             bool hasSelection = dg_Warehousings.SelectedItem is ReceivingRow;
             btn_DetailSelected.IsEnabled = hasSelection;
-            btn_EditSelected.IsEnabled = hasSelection;
             btn_HideSelected.IsEnabled = hasSelection;
-            btn_DeleteSelected.IsEnabled = hasSelection;
 
             btn_ShelveSelected.IsEnabled =
                 dg_Warehousings.SelectedItem is ReceivingRow selected &&
@@ -255,10 +255,14 @@ namespace SalesManagement_SysDev
                     return;
                 }
 
-                detail_txt_WaId.Text = $"入庫ID: {warehousing.WaId}";
-                detail_txt_HaId.Text = $"発注ID: {warehousing.HaId}";
-                detail_txt_Date.Text = $"入庫日: {warehousing.WaDate?.ToString("yyyy/MM/dd") ?? "未確定"}";
-                detail_txt_Employee.Text = $"担当社員: {warehousing.Em?.EmName ?? $"社員ID: {warehousing.EmId}"}";
+                string shelfText = warehousing.WaShelfFlag == ShelvedFlag ? "棚入れ済み" : "未棚入れ";
+                string flagText = warehousing.WaFlag == HiddenFlag ? "非表示 (2)" : "表示中";
+                detail_txt_Subheader.Text = $"入庫ID: {warehousing.WaId} / {shelfText}";
+                detail_txt_WaId.Text = warehousing.WaId.ToString();
+                detail_txt_HaId.Text = warehousing.HaId.ToString();
+                detail_txt_Date.Text = warehousing.WaDate?.ToString("yyyy/MM/dd") ?? "未確定";
+                detail_txt_Employee.Text = warehousing.Em?.EmName ?? "未確定";
+                detail_txt_Status.Text = $"{shelfText} ({flagText})";
 
                 var details = context.TWarehousingDetails
                     .AsNoTracking()
@@ -303,256 +307,6 @@ namespace SalesManagement_SysDev
             txt_SearchProductName.Clear();
             chk_IncludeHidden.IsChecked = false;
             LoadWarehousings();
-        }
-
-        /// <summary>
-        /// 発注管理画面へ戻る
-        /// </summary>
-        private void btn_BackToPurchaseOrder_Click(object sender, RoutedEventArgs e)
-        {
-            var home = Window.GetWindow(this) as F_Home;
-            if (home != null)
-            {
-                home.NavigateToTag("10"); // 発注管理へ戻る
-            }           
-        }
-        /// <summary>
-        /// 選択した入庫情報を編集する
-        /// </summary>
-        private void btn_EditSelected_Click(object sender, RoutedEventArgs e)
-        {
-            if (dg_Warehousings.SelectedItem is not ReceivingRow selected)
-            {
-                ShowWarning("編集する入庫情報を一覧から選択してください。");
-                return;
-            }
-
-            _isEditing = true;
-            _editingWaId = selected.WaId;
-            _editingWaDetailId = selected.WaDetailId;
-
-            txt_EditorTitle.Text = $"入庫情報編集（入庫ID: {selected.WaId}）";
-            btn_ExecuteEditor.Content = "更新保存";
-            btn_ExecuteEditor.Background = System.Windows.Media.Brushes.SteelBlue;
-
-            LoadEditorChoices();
-            cmb_HaId.SelectedValue = selected.HaId;
-            cmb_HaId.IsEnabled = false;
-            LoadProductsForOrder(selected.HaId);
-            cmb_Product.SelectedValue = selected.PrId;
-            cmb_Employee.SelectedValue = selected.EmId;
-            dp_WaDate.SelectedDate = selected.WaDate?.Date;
-            txt_WaQuantity.Text = selected.WaQuantity.ToString();
-
-            modal_Editor.Visibility = Visibility.Visible;
-        }
-
-        /// <summary>
-        /// 発注・社員の選択肢を読み込む
-        /// </summary>
-        private void LoadEditorChoices()
-        {
-            try
-            {
-                using var context = new SalesManagementContext();
-                _loadingCombo = true;
-
-                cmb_HaId.ItemsSource = context.THattyus
-                    .AsNoTracking()
-                    .Include(h => h.Ma)
-                    .Where(h => h.HaFlag == ActiveFlag)
-                    .OrderBy(h => h.WaWarehouseFlag == 1 ? 1 : 0)
-                    .ThenByDescending(h => h.HaDate)
-                    .Select(h => new PurchaseChoice
-                    {
-                        HaId = h.HaId,
-                        HaDate = h.HaDate,
-                        MakerName = h.Ma.MaName,
-                        WarehouseReceivedFlag = h.WaWarehouseFlag ?? 0
-                    })
-                    .ToList();
-
-                cmb_Employee.ItemsSource = context.MEmployees
-                    .AsNoTracking()
-                    .Where(em => em.EmFlag == ActiveFlag)
-                    .OrderBy(em => em.EmId)
-                    .ToList();
-
-                _loadingCombo = false;
-            }
-            catch (Exception ex)
-            {
-                _loadingCombo = false;
-                ShowError("発注・社員の選択肢を取得できませんでした。\n" + ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// 発注ID選択時に発注明細の商品を読み込む
-        /// </summary>
-        private void cmb_HaId_SelectionChanged(
-            object sender, SelectionChangedEventArgs e)
-        {
-            if (_loadingCombo || cmb_HaId.SelectedValue == null ||
-                !int.TryParse(cmb_HaId.SelectedValue.ToString(), out int haId))
-                return;
-
-            LoadProductsForOrder(haId);
-        }
-
-        private void LoadProductsForOrder(int haId)
-        {
-            try
-            {
-                using var context = new SalesManagementContext();
-
-                var products = context.THattyuDetails
-                    .AsNoTracking()
-                    .Include(d => d.Pr)
-                    .Where(d => d.HaId == haId)
-                    .OrderBy(d => d.PrId)
-                    .Select(d => new ProductChoice
-                    {
-                        PrId = d.PrId,
-                        PrName = d.Pr.PrName,
-                        OrderedQuantity = d.HaQuantity
-                    })
-                    .ToList();
-
-                cmb_Product.ItemsSource = products;
-                if (products.Count == 1 && !_isEditing)
-                    cmb_Product.SelectedIndex = 0;
-            }
-            catch (Exception ex)
-            {
-                ShowError("発注明細の商品を取得できませんでした。\n" + ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// 既存の入庫情報を更新する。
-        /// 棚入れ済みの場合は旧在庫数を差し引き、未棚入れ状態に戻す。
-        /// </summary>
-        private void btn_ExecuteEditor_Click(object sender, RoutedEventArgs e)
-        {
-            if (!_isEditing)
-            {
-                ShowWarning("更新対象の入庫情報を選択してください。");
-                return;
-            }
-        
-            if (cmb_HaId.SelectedValue == null ||
-                !int.TryParse(cmb_HaId.SelectedValue.ToString(), out int haId))
-            {
-                ShowWarning("発注を選択してください。");
-                return;
-            }
-
-            if (cmb_Product.SelectedValue == null ||
-                !int.TryParse(cmb_Product.SelectedValue.ToString(), out int prId))
-            {
-                ShowWarning("選択した発注に含まれる商品を選択してください。");
-                return;
-            }
-
-            if (!int.TryParse(txt_WaQuantity.Text, out int quantity) || quantity <= 0)
-            {
-                ShowWarning("入庫数量には1以上の整数を入力してください。");
-                return;
-            }
-
-            int? emId = null;
-            if (cmb_Employee.SelectedValue != null &&
-                int.TryParse(cmb_Employee.SelectedValue.ToString(), out int selectedEmId))
-                emId = selectedEmId;
-
-            try
-            {
-                using var context = new SalesManagementContext();
-                using var transaction = context.Database.BeginTransaction();
-
-                var purchaseOrder = context.THattyus.FirstOrDefault(h => h.HaId == haId);
-                if (purchaseOrder == null)
-                {
-                    ShowWarning("選択した発注情報が見つかりません。");
-                    return;
-                }
-
-                var purchaseDetail = context.THattyuDetails
-                    .FirstOrDefault(d => d.HaId == haId && d.PrId == prId);
-                if (purchaseDetail == null)
-                {
-                    ShowWarning("選択した商品は発注明細に存在しません。");
-                    return;
-                }
-
-                int? oldWaDetailId = _isEditing ? _editingWaDetailId : null;
-
-                int alreadyReceived = context.TWarehousingDetails
-                    .Include(d => d.Wa)
-                    .Where(d => d.Wa.HaId == haId &&
-                                d.PrId == prId &&
-                                (!oldWaDetailId.HasValue ||
-                                 d.WaDetailId != oldWaDetailId.Value))
-                    .Sum(d => (int?)d.WaQuantity) ?? 0;
-
-                if (quantity > purchaseDetail.HaQuantity - alreadyReceived)
-                {
-                    ShowWarning($"発注数量を超えています。今回更新できる残り数量は {Math.Max(0, purchaseDetail.HaQuantity - alreadyReceived)} 個です。");
-                    return;
-                }
-
-                if (_isEditing)
-                {
-                    // ① 更新対象を確認
-                    if (!_editingWaId.HasValue || !_editingWaDetailId.HasValue)
-                    {
-                        ShowWarning("更新対象を特定できません。もう一度選択してください。");
-                        return;
-                    }
-
-                    // ② 更新対象を取得
-                    var warehousing = context.TWarehousings
-                        .FirstOrDefault(w => w.WaId == _editingWaId.Value);
-
-                    var detail = context.TWarehousingDetails
-                        .FirstOrDefault(d => d.WaDetailId == _editingWaDetailId.Value);
-
-                    // ③ データが存在するか確認
-                    if (warehousing == null || detail == null)
-                    {
-                        ShowWarning("更新対象の入庫情報が見つかりません。");
-                        return;
-                    }
-
-                    // ④ 変更前に棚入れ済みだった場合、旧数量を在庫から差し引く
-                    if (warehousing.WaShelfFlag == ShelvedFlag)
-                    {
-                        ChangeStock(context, detail.PrId, -detail.WaQuantity);
-                    }
-
-                    // ⑤ 入庫情報を更新
-                    warehousing.HaId = haId;
-                    warehousing.EmId = emId;
-                    warehousing.WaDate = dp_WaDate.SelectedDate;
-                    warehousing.WaShelfFlag = 0;
-                    warehousing.WaFlag = ActiveFlag;
-
-                    detail.PrId = prId;
-                    detail.WaQuantity = quantity;
-
-                    context.SaveChanges();
-                    transaction.Commit();
-
-                    ShowInfo("入庫情報を更新しました。");
-                    modal_Editor.Visibility = Visibility.Collapsed;
-                    LoadWarehousings();
-                }
-            }
-            catch (Exception ex)
-            {
-                ShowError("入庫情報の更新に失敗しました。\n" + ex.Message);
-            }
         }
 
         /// <summary>
@@ -639,102 +393,6 @@ namespace SalesManagement_SysDev
             }
         }
 
-        private void btn_DeleteSelected_Click(object sender, RoutedEventArgs e)
-        {
-            if (dg_Warehousings.SelectedItem is not ReceivingRow selected)
-            {
-                ShowWarning("削除する入庫情報を一覧から選択してください。");
-                return;
-            }
-
-            var result = MessageBox.Show(
-                $"次の入庫データを完全に削除しますか？\n\n" +
-                $"入庫ID：{selected.WaId}\n" +
-                $"発注ID：{selected.HaId}\n" +
-                $"商品名：{selected.ProductName}\n" +
-                $"入庫数：{selected.WaQuantity} 個\n\n" +
-                "この操作は取り消せません。",
-                "入庫の完全削除確認",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (result != MessageBoxResult.Yes)
-                return;
-
-            try
-            {
-                using var context = new SalesManagementContext();
-                var warehousing = context.TWarehousings
-                    .Include(w => w.TWarehousingDetails)
-                    .FirstOrDefault(w => w.WaId == selected.WaId);
-
-                if (warehousing == null)
-                {
-                    ShowWarning("対象の入庫情報が見つかりません。");
-                    LoadWarehousings();
-                    return;
-                }
-
-                if (warehousing.WaShelfFlag == ShelvedFlag)
-                {
-                    ShowWarning("棚入れ済みの入庫データは在庫に反映されているため、完全削除できません。\n非表示機能を使用してください。");
-                    return;
-                }
-
-                var targetDetail = warehousing.TWarehousingDetails?
-                    .FirstOrDefault(d => d.WaDetailId == selected.WaDetailId);
-
-                if (warehousing.TWarehousingDetails != null && warehousing.TWarehousingDetails.Count > 1 && targetDetail != null)
-                {
-                    context.TWarehousingDetails.Remove(targetDetail);
-                }
-                else
-                {
-                    if (warehousing.TWarehousingDetails != null && warehousing.TWarehousingDetails.Any())
-                    {
-                        context.TWarehousingDetails.RemoveRange(warehousing.TWarehousingDetails);
-                    }
-                    context.TWarehousings.Remove(warehousing);
-                }
-
-                context.SaveChanges();
-
-                ShowInfo($"入庫ID「{selected.WaId}」（商品：{selected.ProductName}）を削除しました。");
-
-                if (txt_SearchWaId.Text.Trim() == selected.WaId.ToString())
-                {
-                    _isSelectingRow = true;
-                    try
-                    {
-                        txt_SearchWaId.Clear();
-                        txt_SearchHaId.Clear();
-                        txt_SearchProductName.Clear();
-                    }
-                    finally
-                    {
-                        _isSelectingRow = false;
-                    }
-                }
-
-                LoadWarehousings();
-            }
-            catch (Exception ex)
-            {
-                ShowError("入庫情報の削除に失敗しました。\n" + ex.Message);
-            }
-        }
-
-        private void btn_CancelEditor_Click(object sender, RoutedEventArgs e)
-        {
-            modal_Editor.Visibility = Visibility.Collapsed;
-        }
-
-        private void modal_Editor_Backdrop_Click(
-            object sender, MouseButtonEventArgs e)
-        {
-            modal_Editor.Visibility = Visibility.Collapsed;
-        }
-
         private void btn_CancelHide_Click(object sender, RoutedEventArgs e)
         {
             modal_Hide.Visibility = Visibility.Collapsed;
@@ -781,23 +439,6 @@ namespace SalesManagement_SysDev
             public int WaQuantity { get; set; }
             public string EmployeeName { get; set; } = string.Empty;
             public string FlagDisplay { get; set; } = string.Empty;
-        }
-
-        private sealed class PurchaseChoice
-        {
-            public int HaId { get; set; }
-            public DateTime HaDate { get; set; }
-            public string MakerName { get; set; } = string.Empty;
-            public int WarehouseReceivedFlag { get; set; }
-            public string DisplayText => $"発注ID: {HaId} / {HaDate:yyyy/MM/dd} / {MakerName} ({(WarehouseReceivedFlag == 1 ? "入庫済" : "未入庫")})";
-        }
-
-        private sealed class ProductChoice
-        {
-            public int PrId { get; set; }
-            public string PrName { get; set; } = string.Empty;
-            public int OrderedQuantity { get; set; }
-            public string DisplayText => $"{PrId} / {PrName}（発注数量: {OrderedQuantity}）";
         }
 
         /// <summary>
@@ -865,6 +506,8 @@ namespace SalesManagement_SysDev
                     ChangeStock(context, detail.PrId, detail.WaQuantity);
                 }
 
+                warehousing.WaDate = DateTime.Today;
+                warehousing.EmId = _loggedInEmployee?.EmId;
                 warehousing.WaShelfFlag = ShelvedFlag;
 
                 context.SaveChanges();

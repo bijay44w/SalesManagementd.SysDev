@@ -148,6 +148,117 @@ namespace SalesManagement_SysDev
         }
 
         // =====================================================================
+        // 14.x 出荷確定機能（T_Shipment確定 + T_Sale作成）
+        // =====================================================================
+        public (bool Success, string Message) ConfirmShipment(int shId, int? emId = null)
+        {
+            if (shId <= 0)
+            {
+                return (false, "対象の出荷IDが正しく指定されていません。");
+            }
+
+            try
+            {
+                using var context = new SalesManagementContext();
+                using var transaction = context.Database.BeginTransaction();
+
+                var target = context.TShipments
+                    .Include(s => s.TShipmentDetails)
+                    .FirstOrDefault(s => s.ShId == shId);
+
+                if (target == null)
+                {
+                    return (false, $"出荷ID: {shId} が見つかりませんでした。");
+                }
+
+                if (target.ShFlag == 2)
+                {
+                    return (false, $"出荷ID: {shId} は非表示設定のため確定できません。");
+                }
+
+                if (target.ShStateFlag == 1)
+                {
+                    return (false, $"出荷ID: {shId} は既に出荷確定済みです。");
+                }
+
+                if (target.TShipmentDetails.Count == 0)
+                {
+                    return (false, $"出荷ID: {shId} に明細データが存在しないため確定できません。");
+                }
+
+                // T_Sale.EmId は NOT NULL のため、ログイン社員 -> 受注担当者 -> 先頭社員 の順で補完する
+                int saleEmId;
+                if (emId.HasValue && emId.Value > 0)
+                {
+                    saleEmId = emId.Value;
+                }
+                else
+                {
+                    var orderEmId = context.TOrders
+                        .Where(o => o.OrId == target.OrId)
+                        .Select(o => (int?)o.EmId)
+                        .FirstOrDefault();
+
+                    saleEmId = orderEmId ?? context.MEmployees.Select(e => e.EmId).FirstOrDefault();
+                    if (saleEmId <= 0)
+                    {
+                        return (false, "売上登録用の社員IDが取得できないため確定できません。");
+                    }
+                }
+
+                bool saleExists = context.TSales.Any(s => s.OrId == target.OrId && s.SaFlag != 2);
+                if (!saleExists)
+                {
+                    var productIds = target.TShipmentDetails.Select(d => d.PrId).Distinct().ToList();
+                    var priceMap = context.MProducts
+                        .Where(p => productIds.Contains(p.PrId))
+                        .ToDictionary(p => p.PrId, p => p.Price);
+
+                    var newSale = new TSale
+                    {
+                        ClId = target.ClId,
+                        SoId = target.SoId,
+                        EmId = saleEmId,
+                        OrId = target.OrId,
+                        SaDate = DateTime.Today,
+                        SaFlag = 0,
+                        SaHidden = null
+                    };
+                    context.TSales.Add(newSale);
+                    context.SaveChanges();
+
+                    foreach (var d in target.TShipmentDetails)
+                    {
+                        decimal unitPrice = priceMap.TryGetValue(d.PrId, out var p) ? p : 0m;
+                        context.TSaleDetails.Add(new TSaleDetail
+                        {
+                            SaId = newSale.SaId,
+                            PrId = d.PrId,
+                            SaQuantity = d.ShQuantity,
+                            SaPrTotalPrice = unitPrice * d.ShQuantity
+                        });
+                    }
+                }
+
+                target.ShFinishDate = DateTime.Today;
+                target.ShStateFlag = 1;
+                if (emId.HasValue && emId.Value > 0)
+                {
+                    target.EmId = emId.Value;
+                }
+
+                context.SaveChanges();
+                transaction.Commit();
+
+                return (true, $"出荷ID: {shId} を確定し、売上情報を作成しました。");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"確定エラー: {ex.InnerException?.Message ?? ex.Message}");
+            }
+        }
+
+        // =====================================================================
         // 14.2 出荷更新機能
         // =====================================================================
         public (bool Success, string Message) UpdateShipment(

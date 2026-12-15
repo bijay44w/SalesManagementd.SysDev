@@ -21,6 +21,7 @@ namespace SalesManagement_SysDev
             _cachedStockList = new();
 
         private int _selectedStockId = 0;
+        private StockDisplayModel? _detailStock;
 
         public Inventory()
         {
@@ -35,7 +36,6 @@ namespace SalesManagement_SysDev
         private void Inventory_Loaded(object sender, RoutedEventArgs e)
         {
             LoadMainMasters();
-            LoadRegisterProducts();
             ExecuteMainSearch();
             UpdateMainActionButtonsState();
         }
@@ -46,31 +46,10 @@ namespace SalesManagement_SysDev
             {
                 cmb_MainMaker.ItemsSource = _productService.GetMakers();
                 cmb_MainMaker.SelectedIndex = -1;
-
-                newprod_cmb_Maker.ItemsSource =
-                    _productService.GetMakers();
-
-                newprod_cmb_SmallClass.ItemsSource =
-                    _productService.GetSmallClassifications();
             }
             catch (Exception ex)
             {
                 ShowError("マスタ情報の取得に失敗しました。", ex);
-            }
-        }
-
-        private void LoadRegisterProducts()
-        {
-            try
-            {
-                reg_cmb_Product.ItemsSource =
-                    _productService.GetAllProducts(false);
-
-                reg_cmb_Product.SelectedIndex = -1;
-            }
-            catch (Exception ex)
-            {
-                ShowError("商品一覧の取得に失敗しました。", ex);
             }
         }
 
@@ -180,7 +159,64 @@ namespace SalesManagement_SysDev
         {
             if (dg_MainStocks.SelectedItem is StockDisplayModel stock)
             {
-                OpenInventoryUpdate(stock);
+                OpenDetailModal(stock);
+            }
+        }
+
+        private void btn_MainDetailSelected_Click(
+            object sender, RoutedEventArgs e)
+        {
+            if (dg_MainStocks.SelectedItem is StockDisplayModel stock)
+            {
+                OpenDetailModal(stock);
+            }
+            else
+            {
+                ShowMessage("詳細を表示する在庫を選択してください。");
+            }
+        }
+
+        private void OpenDetailModal(StockDisplayModel stock)
+        {
+            _detailStock = stock;
+            detail_txt_Subheader.Text = $"在庫ID: {stock.StId} / 商品ID: {stock.PrId}";
+            detail_txt_StId.Text = $"在庫ID: {stock.StId} (商品ID: {stock.PrId})";
+            detail_txt_StockStatus.Text = stock.StockStatus;
+            detail_txt_PrName.Text = string.IsNullOrWhiteSpace(stock.PrName) ? "-" : stock.PrName;
+            detail_txt_Maker.Text = string.IsNullOrWhiteSpace(stock.MaName) ? "-" : stock.MaName;
+            detail_txt_SmallClass.Text = string.IsNullOrWhiteSpace(stock.ScName) ? "-" : stock.ScName;
+            detail_txt_ModelNumber.Text = string.IsNullOrWhiteSpace(stock.PrModelNumber) ? "-" : stock.PrModelNumber;
+            detail_txt_Color.Text = string.IsNullOrWhiteSpace(stock.PrColor) ? "-" : stock.PrColor;
+            detail_txt_Price.Text = stock.PriceFormatted;
+            detail_txt_Flag.Text = stock.FlagFormatted;
+            detail_txt_Quantity.Text = stock.QuantityFormatted;
+            detail_txt_SafetyStock.Text = $"{stock.PrSafetyStock:N0} 個";
+
+            modal_Detail.Visibility = Visibility.Visible;
+        }
+
+        private void btn_DetailToEdit_Click(
+            object sender, RoutedEventArgs e)
+        {
+            modal_Detail.Visibility = Visibility.Collapsed;
+            if (_detailStock != null)
+            {
+                OpenInventoryUpdate(_detailStock);
+            }
+        }
+
+        private void btn_CloseDetail_Click(
+            object sender, RoutedEventArgs e)
+        {
+            modal_Detail.Visibility = Visibility.Collapsed;
+        }
+
+        private void modal_Detail_Backdrop_Click(
+            object sender, MouseButtonEventArgs e)
+        {
+            if (e.OriginalSource == sender)
+            {
+                modal_Detail.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -189,20 +225,14 @@ namespace SalesManagement_SysDev
             bool selected =
                 dg_MainStocks.SelectedItem is StockDisplayModel;
 
+            btn_MainDetailSelected.IsEnabled = selected;
             btn_MainEditSelected.IsEnabled = selected;
             btn_MainHideSelected.IsEnabled = selected;
-            btn_MainDeleteSelected.IsEnabled = selected;
         }
 
         // =========================================================
         // メイン操作ボタン
         // =========================================================
-
-        private void btn_MainNewRegister_Click(
-            object sender, RoutedEventArgs e)
-        {
-            OpenInventoryRegister();
-        }
 
         private void btn_MainEditSelected_Click(
             object sender, RoutedEventArgs e)
@@ -228,143 +258,6 @@ namespace SalesManagement_SysDev
             {
                 ShowMessage("非表示にする在庫を選択してください。");
             }
-        }
-
-        private void btn_MainDeleteSelected_Click(object sender, RoutedEventArgs e)
-        {
-            if (dg_MainStocks.SelectedItem is not StockDisplayModel selected)
-            {
-                MessageBox.Show("削除する在庫を選択してください。");
-                return;
-            }
-
-            var result = MessageBox.Show(
-                $"次の在庫データを完全に削除しますか？\n\n" +
-                $"在庫ID：{selected.StId}\n" +
-                $"商品名：{selected.PrName}\n" +
-                $"在庫数：{selected.StQuantity} 個\n\n" +
-                "この操作は取り消せません。",
-                "在庫の完全削除確認",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (result != MessageBoxResult.Yes)
-                return;
-
-            var (success, message) = _stockService.DeleteStock(selected.StId);
-
-            if (!success)
-            {
-                MessageBox.Show(message, "削除できません",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            MessageBox.Show(message, "削除完了",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-
-            ExecuteMainSearch();
-        }
-
-        private void btn_GoToPurchaseOrder_Click(object sender, RoutedEventArgs e)
-        {
-            var home = Window.GetWindow(this) as F_Home;
-            if (home != null)
-            {
-                home.NavigateToTag("10"); // 発注管理へ遷移
-            }
-        }
-
-        // =========================================================
-        // 在庫登録
-        // =========================================================
-
-        private void OpenInventoryRegister()
-        {
-            ClearRegisterMessage();
-
-            reg_txt_Quantity.Text = "0";
-            reg_cmb_Product.SelectedIndex = -1;
-
-            modal_InventoryRegister.Visibility =
-                Visibility.Visible;
-        }
-
-        private void modal_InventoryRegister_Backdrop_MouseLeftButtonDown(
-            object sender, MouseButtonEventArgs e)
-        {
-            if (e.OriginalSource == sender)
-            {
-                CloseInventoryRegister();
-            }
-        }
-
-        private void btn_CloseInventoryRegister_Click(
-            object sender, RoutedEventArgs e)
-        {
-            CloseInventoryRegister();
-        }
-
-        private void CloseInventoryRegister()
-        {
-            modal_InventoryRegister.Visibility =
-                Visibility.Collapsed;
-        }
-
-        private void reg_cmb_Product_SelectionChanged(
-            object sender, SelectionChangedEventArgs e)
-        {
-            if (reg_cmb_Product.SelectedItem is ProductDisplayModel product)
-            {
-                reg_txt_ProductInfo.Text =
-                    $"{product.MaName} / {product.ScName}";
-
-                reg_txt_SafetyStock.Text =
-                    product.PrSafetyStock.ToString();
-            }
-            else
-            {
-                reg_txt_ProductInfo.Text = "-";
-                reg_txt_SafetyStock.Text = "-";
-            }
-        }
-
-        private void btn_ExecuteInventoryRegister_Click(
-            object sender, RoutedEventArgs e)
-        {
-            if (reg_cmb_Product.SelectedValue == null)
-            {
-                ShowRegisterError("商品を選択してください。");
-                return;
-            }
-
-            if (!int.TryParse(reg_txt_Quantity.Text, out int quantity)
-                || quantity < 0)
-            {
-                ShowRegisterError(
-                    "在庫数は0以上の整数で入力してください。");
-                return;
-            }
-
-            int productId =
-                Convert.ToInt32(reg_cmb_Product.SelectedValue);
-
-            var result =
-                _stockService.RegisterStock(productId, quantity);
-
-            if (!result.Success)
-            {
-                ShowRegisterError(result.Message);
-                return;
-            }
-
-            ShowRegisterSuccess(result.Message);
-
-            ExecuteMainSearch();
-            LoadRegisterProducts();
-
-            ShowMessage(result.Message);
-            CloseInventoryRegister();
         }
 
         // =========================================================
@@ -638,150 +531,6 @@ namespace SalesManagement_SysDev
         }
 
         // =========================================================
-        // 商品新規登録
-        // =========================================================
-
-        private void OpenInventoryCreateProduct()
-        {
-            ClearNewProductMessage();
-
-            newprod_txt_PrName.Clear();
-            newprod_txt_Price.Clear();
-            newprod_txt_ModelNumber.Clear();
-            newprod_txt_Color.Clear();
-
-            newprod_txt_SafetyStock.Text = "10";
-            newprod_txt_InitialStock.Text = "50";
-
-            newprod_cmb_Maker.SelectedIndex = -1;
-            newprod_cmb_SmallClass.SelectedIndex = -1;
-
-            modal_InventoryCreateProduct.Visibility =
-                Visibility.Visible;
-        }
-
-        private void btn_QuickCreateProduct_Click(
-            object sender, RoutedEventArgs e)
-        {
-            OpenInventoryCreateProduct();
-        }
-
-        private void modal_InventoryCreateProduct_Backdrop_MouseLeftButtonDown(
-            object sender, MouseButtonEventArgs e)
-        {
-            if (e.OriginalSource == sender)
-            {
-                CloseInventoryCreateProduct();
-            }
-        }
-
-        private void btn_CloseInventoryCreateProduct_Click(
-            object sender, RoutedEventArgs e)
-        {
-            CloseInventoryCreateProduct();
-        }
-
-        private void CloseInventoryCreateProduct()
-        {
-            modal_InventoryCreateProduct.Visibility =
-                Visibility.Collapsed;
-        }
-
-        private void btn_ExecuteInventoryCreateProduct_Click(
-            object sender, RoutedEventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(newprod_txt_PrName.Text))
-            {
-                ShowNewProdError("商品名を入力してください。");
-                return;
-            }
-
-            if (!decimal.TryParse(
-                newprod_txt_Price.Text, out decimal price)
-                || price < 0)
-            {
-                ShowNewProdError("価格を正しく入力してください。");
-                return;
-            }
-
-            if (newprod_cmb_Maker.SelectedValue == null)
-            {
-                ShowNewProdError("メーカーを選択してください。");
-                return;
-            }
-
-            if (newprod_cmb_SmallClass.SelectedValue == null)
-            {
-                ShowNewProdError("小分類を選択してください。");
-                return;
-            }
-
-            if (!int.TryParse(
-                newprod_txt_SafetyStock.Text, out int safetyStock)
-                || safetyStock < 0)
-            {
-                ShowNewProdError("安全在庫数を正しく入力してください。");
-                return;
-            }
-
-            if (!int.TryParse(
-                newprod_txt_InitialStock.Text, out int initialStock)
-                || initialStock < 0)
-            {
-                ShowNewProdError("初期在庫数を正しく入力してください。");
-                return;
-            }
-
-            var product = new MProduct
-            {
-                PrName = newprod_txt_PrName.Text.Trim(),
-                Price = price,
-                MaId = Convert.ToInt32(
-                    newprod_cmb_Maker.SelectedValue),
-                ScId = Convert.ToInt32(
-                    newprod_cmb_SmallClass.SelectedValue),
-                PrSafetyStock = safetyStock,
-                PrModelNumber =
-                    newprod_txt_ModelNumber.Text.Trim(),
-                PrColor =
-                    newprod_txt_Color.Text.Trim(),
-                PrReleaseDate = DateTime.Today,
-                PrFlag = 0
-            };
-
-            var result =
-                _productService.RegisterProduct(product);
-
-            if (!result.Success || result.Product == null)
-            {
-                ShowNewProdError(result.Message);
-                return;
-            }
-
-            // 商品登録時に在庫0のレコードが自動生成される。
-            // そのため、在庫登録サービスで初期数量を追加する。
-            var stockResult = _stockService.RegisterStock(
-                result.Product.PrId, initialStock);
-
-            if (!stockResult.Success)
-            {
-                ShowNewProdError(
-                    "商品は登録されましたが、初期在庫の登録に失敗しました。\n"
-                    + stockResult.Message);
-                return;
-            }
-
-            ShowMessage(
-                "商品と初期在庫を登録しました。\n"
-                + result.Message);
-
-            LoadRegisterProducts();
-            ExecuteMainSearch();
-
-            CloseInventoryCreateProduct();
-        }
-
-        // =========================================================
         // メッセージ表示
         // =========================================================
 
@@ -801,26 +550,6 @@ namespace SalesManagement_SysDev
                 "在庫管理エラー",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
-        }
-
-        private void ShowRegisterError(string message)
-        {
-            border_RegErrorAlert.Visibility = Visibility.Visible;
-            border_RegSuccessAlert.Visibility = Visibility.Collapsed;
-            txt_RegErrorMessage.Text = message;
-        }
-
-        private void ShowRegisterSuccess(string message)
-        {
-            border_RegSuccessAlert.Visibility = Visibility.Visible;
-            border_RegErrorAlert.Visibility = Visibility.Collapsed;
-            txt_RegSuccessMessage.Text = message;
-        }
-
-        private void ClearRegisterMessage()
-        {
-            border_RegErrorAlert.Visibility = Visibility.Collapsed;
-            border_RegSuccessAlert.Visibility = Visibility.Collapsed;
         }
 
         private void ShowUpdateError(string message)
@@ -847,19 +576,6 @@ namespace SalesManagement_SysDev
         {
             border_HideErrorAlert.Visibility = Visibility.Collapsed;
             border_HideSuccessAlert.Visibility = Visibility.Collapsed;
-        }
-
-        private void ShowNewProdError(string message)
-        {
-            border_NewProdErrorAlert.Visibility = Visibility.Visible;
-            border_NewProdSuccessAlert.Visibility = Visibility.Collapsed;
-            txt_NewProdErrorMessage.Text = message;
-        }
-
-        private void ClearNewProductMessage()
-        {
-            border_NewProdErrorAlert.Visibility = Visibility.Collapsed;
-            border_NewProdSuccessAlert.Visibility = Visibility.Collapsed;
         }
 
         private void Numeric_PreviewTextInput(object sender, TextCompositionEventArgs e)

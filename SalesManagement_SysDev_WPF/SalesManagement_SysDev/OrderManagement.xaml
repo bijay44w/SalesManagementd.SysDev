@@ -10,8 +10,6 @@
              av:DesignHeight="600">
 
     <UserControl.Resources>
-
-        <!-- 操作ボタン -->
         <Style x:Key="ActionButtonStyle" TargetType="{x:Type Button}">
             <Setter Property="Height" Value="30"/>
             <Setter Property="Padding" Value="10,0"/>
@@ -28,8 +26,7 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="4"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -47,7 +44,6 @@
             </Setter>
         </Style>
 
-        <!-- 検索用TextBox -->
         <Style x:Key="RetroTextBoxStyle" TargetType="{x:Type TextBox}">
             <Setter Property="Height" Value="30"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -57,51 +53,7 @@
             <Setter Property="FontSize" Value="13"/>
         </Style>
 
-        <!-- メインボタン -->
-        <Style x:Key="PrimaryButtonStyle"
-               TargetType="{x:Type Button}"
-               BasedOn="{StaticResource ActionButtonStyle}">
-            <Setter Property="Background" Value="#006666"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
-        </Style>
-
-        <!-- サブボタン -->
-        <Style x:Key="SecondaryButtonStyle"
-               TargetType="{x:Type Button}"
-               BasedOn="{StaticResource ActionButtonStyle}">
-            <Setter Property="Background" Value="#F1F5F9"/>
-            <Setter Property="Foreground" Value="#334155"/>
-            <Setter Property="BorderBrush" Value="#94A3B8"/>
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
-
-        <!-- モーダルTextBox -->
-        <Style x:Key="ModalTextBoxStyle" TargetType="{x:Type TextBox}">
-            <Setter Property="Height" Value="26"/>
-            <Setter Property="Padding" Value="5,0"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Foreground" Value="#334155"/>
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#94A3B8"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <!-- モーダルComboBox -->
-        <Style x:Key="ModalComboBoxStyle" TargetType="{x:Type ComboBox}">
-            <Setter Property="Height" Value="26"/>
-            <Setter Property="Padding" Value="4,0"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Foreground" Value="#334155"/>
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#94A3B8"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <!-- DataGridヘッダー -->
-        <Style x:Key="OrderDataGridHeaderStyle"
-               TargetType="{x:Type DataGridColumnHeader}">
+        <Style x:Key="OrderDataGridHeaderStyle" TargetType="{x:Type DataGridColumnHeader}">
             <Setter Property="Background" Value="#EAF0F6"/>
             <Setter Property="Foreground" Value="#334155"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -113,16 +65,13 @@
             <Setter Property="BorderBrush" Value="#D5DEE8"/>
         </Style>
 
-        <!-- DataGridセル -->
-        <Style x:Key="OrderDataGridCellStyle"
-               TargetType="{x:Type DataGridCell}">
+        <Style x:Key="OrderDataGridCellStyle" TargetType="{x:Type DataGridCell}">
             <Setter Property="Padding" Value="6,3"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Foreground" Value="#334155"/>
             <Setter Property="Background" Value="Transparent"/>
-
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
                     <Setter Property="Background" Value="#0078D7"/>
@@ -131,14 +80,11 @@
             </Style.Triggers>
         </Style>
 
-        <!-- 注文一覧の行 -->
-        <Style x:Key="OrderRowStyle"
-               TargetType="{x:Type DataGridRow}">
+        <Style x:Key="OrderRowStyle" TargetType="{x:Type DataGridRow}">
             <Setter Property="MinHeight" Value="36"/>
             <Setter Property="Height" Value="Auto"/>
             <Setter Property="Background" Value="#FFFFFF"/>
             <Setter Property="Foreground" Value="#334155"/>
-
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="#F1F7FC"/>
@@ -150,26 +96,19 @@
             </Style.Triggers>
         </Style>
 
-        <!-- 商品名：折り返し・選択時は白文字 -->
-        <Style x:Key="ProductNameWrapStyle"
-               TargetType="{x:Type TextBlock}">
+        <Style x:Key="ProductNameWrapStyle" TargetType="{x:Type TextBlock}">
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="TextTrimming" Value="None"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="Foreground" Value="#334155"/>
             <Setter Property="Padding" Value="2"/>
-
             <Style.Triggers>
-                <DataTrigger
-                    Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type DataGridCell}},
-                                      Path=IsSelected}"
-                    Value="True">
+                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type DataGridCell}}, Path=IsSelected}" Value="True">
                     <Setter Property="Foreground" Value="#FFFFFF"/>
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-
     </UserControl.Resources>
 
     <Grid>
@@ -181,168 +120,73 @@
         </Grid.RowDefinitions>
 
         <!-- タイトルバー -->
-        <Border Grid.Row="0"
-                Background="#FFFFFF"
-                Padding="18,12"
-                BorderBrush="#E2E8F0"
-                BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Background="#FFFFFF" Padding="18,12" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Orientation="Horizontal"
-                            VerticalAlignment="Center">
-                    <Border Background="#EFF6FF"
-                            Width="32"
-                            Height="32"
-                            CornerRadius="6"
-                            Margin="0,0,10,0">
-                        <TextBlock Text="≡"
-                                   FontSize="21"
-                                   FontWeight="Bold"
-                                   Foreground="#2563EB"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#EFF6FF" Width="32" Height="32" CornerRadius="6" Margin="0,0,10,0">
+                        <TextBlock Text="≡" FontSize="21" FontWeight="Bold" Foreground="#2563EB" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="注文管理"
-                                   FontSize="17"
-                                   FontWeight="Bold"
-                                   Foreground="#0F172A"/>
+                        <TextBlock Text="注文管理" FontSize="17" FontWeight="Bold" Foreground="#0F172A"/>
                     </StackPanel>
                 </StackPanel>
 
-                <TextBlock Grid.Column="1"
-                           Text="【注文検索 / 一覧管理】"
-                           FontSize="11"
-                           Foreground="#64748B"
-                           VerticalAlignment="Center"
-                           Margin="0,0,10,0"/>
+                <TextBlock Grid.Column="1" Text="【注文検索 / 確定・出庫指示】" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,10,0"/>
             </Grid>
         </Border>
 
         <!-- 検索条件 -->
-        <Border Grid.Row="1"
-                Background="#FFFFFF"
-                BorderBrush="#CBD5E1"
-                BorderThickness="1"
-                CornerRadius="6"
-                Margin="16,10,16,6"
-                Padding="12,8">
+        <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Margin="16,10,16,6" Padding="12,8">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <WrapPanel Grid.Row="0"
-                           Orientation="Horizontal"
-                           VerticalAlignment="Center">
-
-                    <StackPanel Orientation="Horizontal"
-                                Margin="0,3,12,3"
-                                VerticalAlignment="Center">
-                        <TextBlock Text="注文ID:"
-                                   FontWeight="SemiBold"
-                                   Foreground="#334155"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,5,0"/>
-                        <TextBox x:Name="txt_SearchOrderId"
-                                 Style="{StaticResource RetroTextBoxStyle}"
-                                 Width="100"
-                                 KeyDown="SearchField_KeyDown"/>
+                <WrapPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Margin="0,3,12,3" VerticalAlignment="Center">
+                        <TextBlock Text="注文ID:" FontWeight="SemiBold" Foreground="#334155" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBox x:Name="txt_SearchOrderId" Style="{StaticResource RetroTextBoxStyle}" Width="100" KeyDown="SearchField_KeyDown"/>
                     </StackPanel>
 
-                    <StackPanel Orientation="Horizontal"
-                                Margin="0,3,12,3"
-                                VerticalAlignment="Center">
-                        <TextBlock Text="顧客名:"
-                                   FontWeight="SemiBold"
-                                   Foreground="#334155"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,5,0"/>
-                        <TextBox x:Name="txt_SearchCustomerName"
-                                 Style="{StaticResource RetroTextBoxStyle}"
-                                 Width="145"
-                                 KeyDown="SearchField_KeyDown"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,3,12,3" VerticalAlignment="Center">
+                        <TextBlock Text="顧客名:" FontWeight="SemiBold" Foreground="#334155" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBox x:Name="txt_SearchCustomerName" Style="{StaticResource RetroTextBoxStyle}" Width="145" KeyDown="SearchField_KeyDown"/>
                     </StackPanel>
 
-                    <StackPanel Orientation="Horizontal"
-                                Margin="0,3,12,3"
-                                VerticalAlignment="Center">
-                        <TextBlock Text="注文状態:"
-                                   FontWeight="SemiBold"
-                                   Foreground="#334155"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,5,0"/>
-                        <ComboBox x:Name="cmb_SearchStatus"
-                                  Width="115"
-                                  Height="30"
-                                  VerticalContentAlignment="Center">
-                            <ComboBoxItem Content="すべて" IsSelected="True"/>
-                            <ComboBoxItem Content="受付中"/>
-                            <ComboBoxItem Content="処理中"/>
-                            <ComboBoxItem Content="完了"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,3,12,3" VerticalAlignment="Center">
+                        <TextBlock Text="注文状態:" FontWeight="SemiBold" Foreground="#334155" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <ComboBox x:Name="cmb_SearchStatus" Width="115" Height="30" VerticalContentAlignment="Center" SelectionChanged="cmb_Filter_SelectionChanged">
+                            <ComboBoxItem Content="すべて" Tag="-1" IsSelected="True"/>
+                            <ComboBoxItem Content="未確定" Tag="0"/>
+                            <ComboBoxItem Content="確定済" Tag="1"/>
                         </ComboBox>
                     </StackPanel>
 
-                    <StackPanel Orientation="Horizontal"
-                                Margin="0,3,12,3"
-                                VerticalAlignment="Center">
-                        <TextBlock Text="注文期間:"
-                                   FontWeight="SemiBold"
-                                   Foreground="#334155"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,5,0"/>
-                        <DatePicker x:Name="dp_SearchStartDate"
-                                    Width="125"
-                                    Height="30"
-                                    VerticalContentAlignment="Center"/>
-                        <TextBlock Text="～"
-                                   Margin="4,0"
-                                   VerticalAlignment="Center"
-                                   Foreground="#334155"/>
-                        <DatePicker x:Name="dp_SearchEndDate"
-                                    Width="125"
-                                    Height="30"
-                                    VerticalContentAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,3,12,3" VerticalAlignment="Center">
+                        <TextBlock Text="注文期間:" FontWeight="SemiBold" Foreground="#334155" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <DatePicker x:Name="dp_SearchStartDate" Width="125" Height="30" VerticalContentAlignment="Center" SelectedDateChanged="dp_Filter_SelectedDateChanged"/>
+                        <TextBlock Text="～" Margin="4,0" VerticalAlignment="Center" Foreground="#334155"/>
+                        <DatePicker x:Name="dp_SearchEndDate" Width="125" Height="30" VerticalContentAlignment="Center" SelectedDateChanged="dp_Filter_SelectedDateChanged"/>
                     </StackPanel>
 
-                    <CheckBox x:Name="chk_IncludeHidden"
-                              Content="非表示を含む"
-                              VerticalAlignment="Center"
-                              Margin="4,3,12,3"
-                              Foreground="#334155"
-                              FontWeight="SemiBold"
-                              Click="chk_IncludeHidden_Click"/>
+                    <CheckBox x:Name="chk_IncludeHidden" Content="非表示を含む" VerticalAlignment="Center" Margin="4,3,12,3" Foreground="#334155" FontWeight="SemiBold" Click="chk_IncludeHidden_Click"/>
                 </WrapPanel>
 
-                <StackPanel Grid.Row="1"
-                            Orientation="Horizontal"
-                            HorizontalAlignment="Right"
-                            Margin="0,4,0,0">
-                    <Button x:Name="btn_Search"
-                            Style="{StaticResource ActionButtonStyle}"
-                            Background="#006666"
-                            Foreground="#FFFFFF"
-                            Margin="0,0,7,0"
-                            Click="btn_Search_Click">
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
+                    <Button x:Name="btn_Search" Style="{StaticResource ActionButtonStyle}" Background="#006666" Foreground="#FFFFFF" Margin="0,0,7,0" Click="btn_Search_Click">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="⌕" Margin="0,0,4,0"/>
+                            <TextBlock Text="🔍" Margin="0,0,4,0"/>
                             <TextBlock Text="検索" FontWeight="Bold"/>
                         </StackPanel>
                     </Button>
 
-                    <Button x:Name="btn_Clear"
-                            Style="{StaticResource ActionButtonStyle}"
-                            Background="#F1F5F9"
-                            Foreground="#334155"
-                            BorderBrush="#94A3B8"
-                            BorderThickness="1"
-                            Click="btn_Clear_Click">
+                    <Button x:Name="btn_Clear" Style="{StaticResource ActionButtonStyle}" Background="#F1F5F9" Foreground="#334155" BorderBrush="#94A3B8" BorderThickness="1" Click="btn_Clear_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="✕" Margin="0,0,4,0"/>
                             <TextBlock Text="条件クリア"/>
@@ -352,113 +196,41 @@
             </Grid>
         </Border>
 
-        <!-- 操作ツールバー -->
-        <Grid Grid.Row="2"
-              Margin="16,0,16,6">
+        <!-- 操作ツールバー (PDF p.110準拠: 一覧・検索・非表示・確定) -->
+        <Grid Grid.Row="2" Margin="16,0,16,6">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0"
-                        Orientation="Horizontal">
-                <Button x:Name="btn_Register"
-                        Style="{StaticResource ActionButtonStyle}"
-                        Background="#008080"
-                        Foreground="#FFFFFF"
-                        Margin="0,0,7,0"
-                        Click="btn_Register_Click">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="＋" Margin="0,0,4,0"/>
-                        <TextBlock Text="新規注文登録" FontWeight="Bold"/>
-                    </StackPanel>
-                </Button>
-
-                <Button x:Name="btn_Detail"
-                        Style="{StaticResource ActionButtonStyle}"
-                        Background="#0284C7"
-                        Foreground="#FFFFFF"
-                        Margin="0,0,7,0"
-                        IsEnabled="False"
-                        Click="btn_Detail_Click">
+            <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="btn_Detail" Style="{StaticResource ActionButtonStyle}" Background="#0284C7" Foreground="#FFFFFF" Margin="0,2,7,2" IsEnabled="False" Click="btn_Detail_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="🔍" Margin="0,0,4,0"/>
                         <TextBlock Text="注文詳細" FontWeight="Bold"/>
                     </StackPanel>
                 </Button>
 
-                <Button x:Name="btn_Update"
-                        Style="{StaticResource ActionButtonStyle}"
-                        Background="#0284C7"
-                        Foreground="#FFFFFF"
-                        Margin="0,0,7,0"
-                        IsEnabled="False"
-                        Click="btn_Update_Click">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="✎" Margin="0,0,4,0"/>
-                        <TextBlock Text="選択項目の変更" FontWeight="Bold"/>
-                    </StackPanel>
-                </Button>
-
-                <Button x:Name="btn_Confirm"
-                        Style="{StaticResource ActionButtonStyle}"
-                        Background="#16A34A"
-                        Foreground="#FFFFFF"
-                        Margin="0,0,7,0"
-                        IsEnabled="False"
-                        Click="btn_Confirm_Click">
+                <Button x:Name="btn_Confirm" Style="{StaticResource ActionButtonStyle}" Background="#16A34A" Foreground="#FFFFFF" Margin="0,2,7,2" IsEnabled="False" Click="btn_Confirm_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="✓" Margin="0,0,4,0"/>
                         <TextBlock Text="注文確定・出庫送信" FontWeight="Bold"/>
                     </StackPanel>
                 </Button>
 
-                <Button x:Name="btn_Hide"
-                        Style="{StaticResource ActionButtonStyle}"
-                        Background="#DC2626"
-                        Foreground="#FFFFFF"
-                        Margin="0,0,7,0"
-                        IsEnabled="False"
-                        Click="btn_Hide_Click">
+                <Button x:Name="btn_Hide" Style="{StaticResource ActionButtonStyle}" Background="#DC2626" Foreground="#FFFFFF" Margin="0,2,7,2" IsEnabled="False" Click="btn_Hide_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="⊘" Margin="0,0,4,0"/>
                         <TextBlock Text="非表示設定" FontWeight="Bold"/>
                     </StackPanel>
                 </Button>
+            </WrapPanel>
 
-                <Button x:Name="btn_Delete"
-                        Style="{StaticResource ActionButtonStyle}"
-                        Background="#991B1B"
-                        Foreground="#FFFFFF"
-                        Margin="0,0,7,0"
-                        IsEnabled="False"
-                        Width="109"
-                        Click="btn_Delete_Click">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="🗑" Margin="0,0,4,0"/>
-                        <TextBlock Text="削除" FontWeight="Bold"/>
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-
-            <TextBlock x:Name="txt_OrderCount"
-                       Grid.Column="1"
-                       Text="表示件数: 0 件"
-                       FontSize="12"
-                       Foreground="#475569"
-                       FontWeight="SemiBold"
-                       HorizontalAlignment="Right"
-                       VerticalAlignment="Center"/>
+            <TextBlock x:Name="txt_OrderCount" Grid.Column="1" Text="表示件数: 0 件" FontSize="12" Foreground="#475569" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
         </Grid>
 
-        <!-- 注文一覧 -->
-        <Border Grid.Row="3"
-                Background="#F0F0F0"
-                BorderBrush="#CBD5E1"
-                BorderThickness="1"
-                CornerRadius="6"
-                Margin="16,0,16,16">
-
+        <!-- 注文一覧 (T_Chumon) -->
+        <Border Grid.Row="3" Background="#F0F0F0" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Margin="16,0,16,16">
             <DataGrid x:Name="dg_Orders"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
@@ -479,445 +251,150 @@
                       ColumnHeaderStyle="{StaticResource OrderDataGridHeaderStyle}"
                       CellStyle="{StaticResource OrderDataGridCellStyle}"
                       RowStyle="{StaticResource OrderRowStyle}"
-                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
                       ScrollViewer.VerticalScrollBarVisibility="Auto"
                       SelectionChanged="dg_Orders_SelectionChanged"
                       MouseDoubleClick="dg_Orders_MouseDoubleClick">
-
                 <DataGrid.Columns>
-
-                    <DataGridTextColumn Header="注文ID"
-                                        Binding="{Binding OrderId}"
-                                        Width="1.0*"
-                                        MinWidth="85"/>
-
-                    <DataGridTextColumn Header="顧客名"
-                                        Binding="{Binding CustomerName}"
-                                        Width="1.1*"
-                                        MinWidth="95"/>
-
-                    <!-- 商品名：折り返し表示・選択時は白文字 -->
-                    <DataGridTextColumn Header="商品名"
-                                        Binding="{Binding ProductName}"
-                                        Width="2*"
-                                        MinWidth="150"
-                                        ElementStyle="{StaticResource ProductNameWrapStyle}"/>
-
-                    <DataGridTextColumn Header="注文数量"
-                                        Binding="{Binding Quantity}"
-                                        Width="0.7*"
-                                        MinWidth="70"/>
-
-                    <DataGridTextColumn Header="確定フラグ"
-                                        Binding="{Binding OrderStatusFlag}"
-                                        Width="0.8*"
-                                        MinWidth="80"/>
-
-                    <DataGridTextColumn Header="注文日"
-                                        Binding="{Binding OrderDate, StringFormat={}{0:yyyy/MM/dd}}"
-                                        Width="0.9*"
-                                        MinWidth="90"/>
-
-                    <DataGridTextColumn Header="注文状態"
-                                        Binding="{Binding OrderStatus}"
-                                        Width="0.8*"
-                                        MinWidth="80"/>
-
-                    <DataGridTextColumn Header="合計金額"
-                                        Binding="{Binding TotalAmount, StringFormat={}{0:N0} 円}"
-                                        Width="0.9*"
-                                        MinWidth="95"/>
-
-                    <DataGridTextColumn Header="状態"
-                                        Binding="{Binding FlagFormatted}"
-                                        Width="0.7*"
-                                        MinWidth="75"/>
-
+                    <DataGridTextColumn Header="注文ID" Binding="{Binding ChId}" Width="0.7*" MinWidth="65"/>
+                    <DataGridTextColumn Header="受注ID" Binding="{Binding OrId}" Width="0.7*" MinWidth="65"/>
+                    <DataGridTextColumn Header="顧客名" Binding="{Binding CustomerName}" Width="1.1*" MinWidth="95"/>
+                    <DataGridTextColumn Header="営業所" Binding="{Binding SalesOfficeName}" Width="1.0*" MinWidth="90"/>
+                    <DataGridTextColumn Header="確定社員" Binding="{Binding EmployeeName}" Width="0.9*" MinWidth="85"/>
+                    <DataGridTextColumn Header="商品名" Binding="{Binding ProductName}" Width="1.8*" MinWidth="140" ElementStyle="{StaticResource ProductNameWrapStyle}"/>
+                    <DataGridTextColumn Header="合計数量" Binding="{Binding Quantity}" Width="0.7*" MinWidth="70"/>
+                    <DataGridTextColumn Header="注文日" Binding="{Binding OrderDateFormatted}" Width="0.9*" MinWidth="90"/>
+                    <DataGridTextColumn Header="注文状態" Binding="{Binding OrderStatus}" Width="0.8*" MinWidth="75"/>
+                    <DataGridTextColumn Header="状態" Binding="{Binding FlagFormatted}" Width="0.7*" MinWidth="70"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>
 
-        <!-- 注文登録・編集モーダル -->
-        <Grid x:Name="modal_OrderEdit"
-              Grid.RowSpan="4"
-              Visibility="Collapsed"
-              Panel.ZIndex="1000">
-
-            <Border Background="#66000000"
-                    MouseLeftButtonDown="modal_OrderEdit_Backdrop_MouseLeftButtonDown"/>
-
-            <Border Width="540"
-                    MaxHeight="560"
-                    Margin="8"
-                    Background="#FFFFFF"
-                    CornerRadius="8"
-                    BorderBrush="#CBD5E1"
-                    BorderThickness="1"
-                    Padding="12"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
-
-                <Border.Effect>
-                    <DropShadowEffect Color="#000000"
-                                      Opacity="0.18"
-                                      BlurRadius="18"
-                                      ShadowDepth="3"/>
-                </Border.Effect>
-
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- タイトル -->
-                    <Grid Grid.Row="0"
-                          Margin="0,0,0,4">
-                        <TextBlock x:Name="txt_EditTitle"
-                                   Text="注文登録"
-                                   FontSize="16"
-                                   FontWeight="Bold"
-                                   Foreground="#00665F"/>
-
-                        <Button HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                Width="26"
-                                Height="26"
-                                Margin="0,0,8,0"
-                                Background="#F1F5F9"
-                                BorderThickness="0"
-                                Cursor="Hand"
-                                Click="btn_CloseEdit_Click">
-                            <TextBlock Text="×"
-                                       FontSize="17"
-                                       Foreground="#64748B"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"/>
-                        </Button>
-                    </Grid>
-
-                    <!-- 入力フォーム -->
-                    <ScrollViewer Grid.Row="1"
-                                  VerticalScrollBarVisibility="Auto"
-                                  HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel>
-
-                            <!-- エラー -->
-                            <Border x:Name="border_EditError"
-                                    Background="#FEF2F2"
-                                    BorderBrush="#FECACA"
-                                    BorderThickness="1"
-                                    CornerRadius="4"
-                                    Padding="6,4"
-                                    Margin="0,0,0,5"
-                                    Visibility="Collapsed">
-                                <TextBlock x:Name="txt_EditError"
-                                           Foreground="#B91C1C"
-                                           FontSize="10"
-                                           TextWrapping="Wrap"/>
-                            </Border>
-
-                            <!-- 注文ID：編集時のみ表示 -->
-                            <StackPanel x:Name="panel_EditOrderId"
-                                        Margin="0,0,0,4"
-                                        Visibility="Collapsed">
-                                <TextBlock Text="注文ID"
-                                           FontWeight="SemiBold"
-                                           FontSize="11"
-                                           Foreground="#334155"
-                                           Margin="0,0,0,2"/>
-                                <TextBox x:Name="txt_EditOrderId"
-                                         Style="{StaticResource ModalTextBoxStyle}"
-                                         IsReadOnly="True"
-                                         Background="#F1F5F9"/>
-                            </StackPanel>
-
-                            <!-- 顧客名 -->
-                            <StackPanel Margin="0,0,0,4">
-                                <TextBlock Text="顧客名 *"
-                                           FontWeight="SemiBold"
-                                           FontSize="11"
-                                           Foreground="#334155"
-                                           Margin="0,0,0,2"/>
-                                <ComboBox x:Name="cmb_EditCustomer"
-                                          Style="{StaticResource ModalComboBoxStyle}"
-                                          DisplayMemberPath="ClName"
-                                          SelectedValuePath="ClId"
-                                          IsEditable="False"/>
-                            </StackPanel>
-
-                            <!-- 注文日 -->
-                            <StackPanel Margin="0,0,0,5">
-                                <TextBlock Text="注文日 *"
-                                           FontWeight="SemiBold"
-                                           FontSize="11"
-                                           Foreground="#334155"
-                                           Margin="0,0,0,2"/>
-                                <DatePicker x:Name="dp_EditOrderDate"
-                                            Height="26"
-                                            FontSize="11"
-                                            VerticalContentAlignment="Center"/>
-                            </StackPanel>
-
-                            <!-- 商品選択 -->
-                            <Grid Margin="0,0,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="2*"/>
-                                    <ColumnDefinition Width="85"/>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0"
-                                            Margin="0,0,7,0">
-                                    <TextBlock Text="商品名 *"
-                                               FontWeight="SemiBold"
-                                               FontSize="11"
-                                               Foreground="#334155"
-                                               Margin="0,0,0,2"/>
-                                    <ComboBox x:Name="cmb_EditProduct"
-                                              Style="{StaticResource ModalComboBoxStyle}"
-                                              DisplayMemberPath="PrName"
-                                              SelectedValuePath="PrId"
-                                              IsEditable="False"/>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="数量 *"
-                                               FontWeight="SemiBold"
-                                               FontSize="11"
-                                               Foreground="#334155"
-                                               Margin="0,0,0,2"/>
-                                    <TextBox x:Name="txt_EditQuantity"
-                                             Style="{StaticResource ModalTextBoxStyle}"
-                                             MaxLength="8"
-                                             Text="1"/>
-                                </StackPanel>
-                            </Grid>
-
-                            <!-- 商品金額 -->
-                            <StackPanel Orientation="Horizontal"
-                                        Margin="0,0,0,4"
-                                        VerticalAlignment="Center">
-                                <TextBlock Text="商品金額"
-                                           FontSize="10"
-                                           VerticalAlignment="Center"
-                                           Foreground="#64748B"
-                                           Margin="0,0,10,0"/>
-                                <TextBlock x:Name="txt_DetailAmount"
-                                           Text="0 円"
-                                           FontSize="11"
-                                           FontWeight="SemiBold"
-                                           Foreground="#334155"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-
-                            <!-- 明細操作ボタン -->
-                            <WrapPanel Margin="0,0,0,4">
-                                <Button Content="＋ 明細追加"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        Height="26"
-                                        Padding="8,0"
-                                        FontSize="10"
-                                        Margin="0,0,5,3"
-                                        Click="btn_AddDetail_Click"/>
-
-                                <Button Content="選択明細を変更"
-                                        Style="{StaticResource ActionButtonStyle}"
-                                        Height="26"
-                                        Padding="8,0"
-                                        FontSize="10"
-                                        Background="#0284C7"
-                                        Foreground="#FFFFFF"
-                                        Margin="0,0,5,3"
-                                        Click="btn_UpdateDetail_Click"/>
-
-                                <Button Content="選択明細を削除"
-                                        Style="{StaticResource ActionButtonStyle}"
-                                        Height="26"
-                                        Padding="8,0"
-                                        FontSize="10"
-                                        Background="#DC2626"
-                                        Foreground="#FFFFFF"
-                                        Margin="0,0,0,3"
-                                        Click="btn_RemoveDetail_Click"/>
-                            </WrapPanel>
-
-                            <!-- 商品一覧 -->
-                            <DataGrid x:Name="dg_EditDetails"
-                                      AutoGenerateColumns="False"
-                                      IsReadOnly="True"
-                                      CanUserAddRows="False"
-                                      CanUserDeleteRows="False"
-                                      SelectionMode="Single"
-                                      SelectionUnit="FullRow"
-                                      Height="95"
-                                      RowHeight="23"
-                                      ColumnHeaderHeight="26"
-                                      FontSize="10"
-                                      GridLinesVisibility="Horizontal"
-                                      HeadersVisibility="Column"
-                                      Background="#FFFFFF"
-                                      BorderBrush="#CBD5E1"
-                                      BorderThickness="1"
-                                      AlternatingRowBackground="#F8FAFC"
-                                      ColumnHeaderStyle="{StaticResource OrderDataGridHeaderStyle}"
-                                      CellStyle="{StaticResource OrderDataGridCellStyle}"
-                                      SelectionChanged="dg_EditDetails_SelectionChanged"
-                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                      ScrollViewer.HorizontalScrollBarVisibility="Auto">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="商品名"
-                                                        Binding="{Binding ProductName}"
-                                                        Width="2*"
-                                                        MinWidth="110"/>
-                                    <DataGridTextColumn Header="数量"
-                                                        Binding="{Binding Quantity}"
-                                                        Width="0.7*"
-                                                        MinWidth="50"/>
-                                    <DataGridTextColumn Header="単価"
-                                                        Binding="{Binding UnitPrice, StringFormat={}{0:N0} 円}"
-                                                        Width="1.2*"
-                                                        MinWidth="85"/>
-                                    <DataGridTextColumn Header="金額"
-                                                        Binding="{Binding TotalPrice, StringFormat={}{0:N0} 円}"
-                                                        Width="1.3*"
-                                                        MinWidth="95"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-
-                            <!-- 注文状態 -->
-                            <StackPanel Margin="0,0,0,4">
-                                <TextBlock Text="注文状態"
-                                           FontWeight="SemiBold"
-                                           FontSize="11"
-                                           Foreground="#334155"
-                                           Margin="0,0,0,2"/>
-                                <ComboBox x:Name="cmb_EditOrderStatus"
-                                          Style="{StaticResource ModalComboBoxStyle}"
-                                          IsEnabled="False">
-                                    <ComboBoxItem Content="受付中"/>
-                                    <ComboBoxItem Content="処理中"/>
-                                    <ComboBoxItem Content="完了"/>
-                                </ComboBox>
-                            </StackPanel>
-
-                            <!-- 合計金額 -->
-                            <StackPanel Margin="0,0,0,5">
-                                <TextBlock Text="合計金額"
-                                           FontWeight="SemiBold"
-                                           FontSize="11"
-                                           Foreground="#334155"
-                                           Margin="0,0,0,2"/>
-                                <TextBox x:Name="txt_EditTotalAmount"
-                                         Style="{StaticResource ModalTextBoxStyle}"
-                                         IsReadOnly="True"
-                                         Background="#F1F5F9"
-                                         FontWeight="Bold"
-                                         FontSize="13"/>
-                            </StackPanel>
-
-                            <!-- 保存・キャンセル -->
-                            <StackPanel Orientation="Horizontal"
-                                        HorizontalAlignment="Right">
-                                <Button Content="キャンセル"
-                                        Width="82"
-                                        Height="27"
-                                        FontSize="10"
-                                        Style="{StaticResource SecondaryButtonStyle}"
-                                        Margin="0,0,6,0"
-                                        Click="btn_CloseEdit_Click"/>
-
-                                <Button x:Name="btn_SaveOrder"
-                                        Content="注文を登録"
-                                        Width="95"
-                                        Height="27"
-                                        FontSize="10"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        Click="btn_SaveOrder_Click"/>
-                            </StackPanel>
-
-                        </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
-        </Grid>
-
         <!-- モーダル: 注文詳細表示 (T_ChumonDetail) -->
         <Grid x:Name="modal_Detail" Grid.RowSpan="4" Visibility="Collapsed" Panel.ZIndex="1000">
             <Border Background="#66000000" MouseLeftButtonDown="modal_Detail_Backdrop_Click"/>
-            <Border Width="620" MaxHeight="650" Background="#FFFFFF" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1" Padding="28,24" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border MaxWidth="620" MaxHeight="650" Margin="16" Background="#FFFFFF" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1" Padding="28,24" HorizontalAlignment="Stretch" VerticalAlignment="Center">
                 <Border.Effect>
                     <DropShadowEffect Color="#000000" Opacity="0.18" BlurRadius="25" ShadowDepth="6" Direction="270"/>
                 </Border.Effect>
-                <StackPanel>
-                    <!-- ヘッダー -->
-                    <Grid Margin="0,0,0,14">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Background="#E0F2FE" CornerRadius="8" Width="36" Height="36" Margin="0,0,10,0">
-                                <TextBlock Text="🔍" FontSize="16" Foreground="#0284C7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="注文詳細情報" FontSize="17" FontWeight="Bold" Foreground="#0F172A"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Background="#E0F2FE" CornerRadius="8" Width="36" Height="36" Margin="0,0,10,0">
+                                    <TextBlock Text="🔍" FontSize="16" Foreground="#0284C7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="注文詳細情報" FontSize="17" FontWeight="Bold" Foreground="#0F172A"/>
+                                    <TextBlock x:Name="detail_txt_Subheader" Text="注文ID: -" FontSize="11.5" Foreground="#64748B"/>
+                                </StackPanel>
                             </StackPanel>
-                        </StackPanel>
-                        <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="28" Height="28" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CloseDetail_Click">
-                            <TextBlock Text="✕" FontSize="13" Foreground="#64748B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Button>
-                    </Grid>
-
-                    <Separator Background="#E2E8F0" Margin="0,0,0,14"/>
-
-                    <!-- ヘッダーサマリー -->
-                    <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,14">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="6"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Grid.Row="0" Grid.Column="0" x:Name="detail_txt_OrderId" Text="注文ID: -" FontWeight="Bold" Foreground="#1E293B"/>
-                            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="detail_txt_Customer" Text="顧客名: -" FontWeight="Bold" Foreground="#1E293B"/>
-
-                            <TextBlock Grid.Row="2" Grid.Column="0" x:Name="detail_txt_Date" Text="注文日: -" Foreground="#475569"/>
-                            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="detail_txt_Status" Text="注文状態: -" Foreground="#475569"/>
+                            <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="28" Height="28" Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="btn_CloseDetail_Click">
+                                <TextBlock Text="✕" FontSize="13" Foreground="#64748B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
                         </Grid>
-                    </Border>
 
-                    <!-- 詳細テーブル DataGrid -->
-                    <TextBlock Text="注文詳細テーブル（T_ChumonDetail）" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,4"/>
-                    <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Margin="0,0,0,16" MaxHeight="220">
-                        <DataGrid x:Name="dg_ChumonDetailItems"
-                                  AutoGenerateColumns="False"
-                                  IsReadOnly="True"
-                                  HeadersVisibility="Column"
-                                  RowHeight="28"
-                                  AlternatingRowBackground="#F8FAFC"
-                                  GridLinesVisibility="Horizontal">
-                            <DataGrid.ColumnHeaderStyle>
-                                <Style TargetType="DataGridColumnHeader">
-                                    <Setter Property="Background" Value="#E2E8F0"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
-                                    <Setter Property="Height" Value="28"/>
-                                    <Setter Property="Padding" Value="8,0"/>
-                                </Style>
-                            </DataGrid.ColumnHeaderStyle>
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="注文詳細ID" Binding="{Binding ChDetailId}" Width="95"/>
-                                <DataGridTextColumn Header="注文ID" Binding="{Binding ChId}" Width="75"/>
-                                <DataGridTextColumn Header="商品ID" Binding="{Binding PrId}" Width="75"/>
-                                <DataGridTextColumn Header="商品名" Binding="{Binding PrName}" Width="*"/>
-                                <DataGridTextColumn Header="数量" Binding="{Binding ChQuantity}" Width="85"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </Border>
+                        <Separator Background="#E2E8F0" Margin="0,0,0,14"/>
 
-                    <!-- ボタン -->
+                        <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,0,0,16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="12"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="12"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Grid.Column="0">
+                                    <TextBlock Text="注文ID / 受注ID" FontSize="11" Foreground="#64748B" Margin="0,0,0,2"/>
+                                    <TextBlock x:Name="detail_txt_OrderId" Text="-" FontSize="14" FontWeight="Bold" Foreground="#1E293B" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="0" Grid.Column="2">
+                                    <TextBlock Text="注文状態 / 管理" FontSize="11" Foreground="#64748B" Margin="0,0,0,2"/>
+                                    <TextBlock x:Name="detail_txt_Status" Text="-" FontSize="13.5" FontWeight="SemiBold" Foreground="#0284C7" TextWrapping="Wrap"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="2" Grid.Column="0">
+                                    <TextBlock Text="顧客名" FontSize="11" Foreground="#64748B" Margin="0,0,0,2"/>
+                                    <TextBlock x:Name="detail_txt_Customer" Text="-" FontSize="14" FontWeight="Bold" Foreground="#0F172A" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Grid.Column="2">
+                                    <TextBlock Text="担当営業所・確定社員" FontSize="11" Foreground="#64748B" Margin="0,0,0,2"/>
+                                    <TextBlock x:Name="detail_txt_OfficeEmployee" Text="-" FontSize="13.5" FontWeight="SemiBold" Foreground="#334155" TextWrapping="Wrap"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="4" Grid.Column="0">
+                                    <TextBlock Text="注文日" FontSize="11" Foreground="#64748B" Margin="0,0,0,2"/>
+                                    <TextBlock x:Name="detail_txt_Date" Text="-" FontSize="13.5" Foreground="#334155"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="4" Grid.Column="2">
+                                    <TextBlock Text="合計数量" FontSize="11" Foreground="#64748B" Margin="0,0,0,2"/>
+                                    <TextBlock x:Name="detail_txt_Quantity" Text="-" FontSize="14" FontWeight="Bold" Foreground="#008080"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="注文明細一覧" FontSize="13" FontWeight="Bold" Foreground="#334155" Margin="0,0,0,6"/>
+                        <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Margin="0,0,0,18" MaxHeight="220">
+                            <DataGrid x:Name="dg_ChumonDetailItems"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      HeadersVisibility="Column"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                      RowHeight="30"
+                                      AlternatingRowBackground="#F8FAFC"
+                                      GridLinesVisibility="Horizontal"
+                                      BorderThickness="0">
+                                <DataGrid.ColumnHeaderStyle>
+                                    <Style TargetType="DataGridColumnHeader">
+                                        <Setter Property="Background" Value="#E2E8F0"/>
+                                        <Setter Property="Foreground" Value="#1E293B"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="Height" Value="30"/>
+                                        <Setter Property="Padding" Value="8,0"/>
+                                    </Style>
+                                </DataGrid.ColumnHeaderStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="注文詳細ID" Binding="{Binding ChDetailId}" Width="95"/>
+                                    <DataGridTextColumn Header="注文ID" Binding="{Binding ChId}" Width="75"/>
+                                    <DataGridTextColumn Header="商品ID" Binding="{Binding PrId}" Width="75"/>
+                                    <DataGridTextColumn Header="商品名" Binding="{Binding PrName}" Width="*" MinWidth="130"/>
+                                    <DataGridTextColumn Header="数量" Binding="{Binding ChQuantity}" Width="85"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource ActionButtonStyle}" Background="#F1F5F9" Foreground="#334155" BorderBrush="#94A3B8" BorderThickness="1" Click="btn_CloseDetail_Click" Content="閉じる" MinWidth="80"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- モーダル: 注文非表示設定 -->
+        <Grid x:Name="modal_Hide" Grid.RowSpan="4" Visibility="Collapsed" Panel.ZIndex="1001">
+            <Border Background="#66000000" MouseLeftButtonDown="modal_Hide_Backdrop_Click"/>
+            <Border Width="450" Background="#FFFFFF" CornerRadius="10" BorderBrush="#94A3B8" BorderThickness="1" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect Color="#000000" Opacity="0.2" BlurRadius="20" ShadowDepth="6" Direction="270"/>
+                </Border.Effect>
+                <StackPanel>
+                    <TextBlock Text="注文非表示設定" FontSize="18" FontWeight="Bold" Foreground="#DC2626" Margin="0,0,0,12"/>
+                    <TextBlock x:Name="hide_txt_TargetInfo" Text="注文ID: -" FontSize="14" Foreground="#1E293B" Margin="0,0,0,12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+
+                    <TextBlock Text="非表示理由" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,4"/>
+                    <TextBox x:Name="hide_txt_Reason" Style="{StaticResource RetroTextBoxStyle}" Margin="0,0,0,16"/>
+
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Style="{StaticResource ActionButtonStyle}" Background="#0284C7" Foreground="#FFFFFF" Click="btn_CloseDetail_Click" Content="閉じる" MinWidth="80"/>
+                        <Button Style="{StaticResource ActionButtonStyle}" Content="キャンセル" Background="#F1F5F9" Foreground="#334155" BorderBrush="#94A3B8" BorderThickness="1" Margin="0,0,8,0" Click="btn_CancelHide_Click" MinWidth="85"/>
+                        <Button Style="{StaticResource ActionButtonStyle}" Content="非表示にする" Background="#DC2626" Foreground="#FFFFFF" Click="btn_ExecuteHide_Click" MinWidth="105"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
