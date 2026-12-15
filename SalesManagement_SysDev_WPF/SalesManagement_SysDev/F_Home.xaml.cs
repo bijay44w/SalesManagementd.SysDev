@@ -85,7 +85,7 @@ namespace SalesManagement_SysDev
         /// </summary>
         private void ApplyRolePermissions()
         {
-            foreach (var button in FindVisualChildren<Button>(this))
+            foreach (var button in FindVisualChildren<Button>(SidebarContainer))
             {
                 if (button.Tag is string tag && !string.IsNullOrEmpty(tag))
                 {
@@ -363,7 +363,7 @@ namespace SalesManagement_SysDev
                 return;
             }
 
-            foreach (var item in FindVisualChildren<Button>(this))
+            foreach (var item in FindVisualChildren<Button>(SidebarContainer))
             {
                 if (item.Tag != null && item.Visibility == Visibility.Visible)
                 {
@@ -371,7 +371,7 @@ namespace SalesManagement_SysDev
                 }
             }
 
-            foreach (var item in FindVisualChildren<Button>(this))
+            foreach (var item in FindVisualChildren<Button>(SidebarContainer))
             {
                 if (item.Tag?.ToString() == tag && item.Visibility == Visibility.Visible)
                 {
@@ -389,6 +389,7 @@ namespace SalesManagement_SysDev
                         _mainMenu.NavigationRequested += OnMainMenuNavigationRequested;
                         _mainMenu.SetEmployeeInfo(_loggedInEmployee);
                     }
+                    _mainMenu.RefreshDashboardStats();
                     MainContentArea.Content = _mainMenu;
                     MainContentArea.Visibility = Visibility.Visible;
                     break;
