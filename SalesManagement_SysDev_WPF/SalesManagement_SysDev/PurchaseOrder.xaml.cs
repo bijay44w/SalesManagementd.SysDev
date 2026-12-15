@@ -308,12 +308,12 @@ namespace SalesManagement_SysDev
 
         private string FormatOrderId(int id)
         {
-            return "PO" + id.ToString("D5");
+            return id.ToString();
         }
 
         private string FormatReceivingId(int id)
         {
-            return "RC" + id.ToString("D5");
+            return id.ToString();
         }
 
         // =========================================
@@ -505,10 +505,15 @@ namespace SalesManagement_SysDev
 
             if (!string.IsNullOrWhiteSpace(orderId))
             {
-                result = result.Where(
-                    x => x.OrderId.IndexOf(
-                        orderId,
-                        StringComparison.OrdinalIgnoreCase) >= 0);
+                if (int.TryParse(orderId, out int searchId))
+                {
+                    result = result.Where(
+                        x => x.DatabaseId == searchId);
+                }
+                else
+                {
+                    result = Enumerable.Empty<PurchaseOrderItem>();
+                }
             }
 
             if (!string.IsNullOrWhiteSpace(supplierName))
@@ -590,16 +595,6 @@ namespace SalesManagement_SysDev
             }
         }
 
-        // =========================================
-        // 発注一覧に切り替え
-        // =========================================
-
-        private void btn_MainShowOrders_Click(
-            object sender,
-            RoutedEventArgs e)
-        {
-            ShowOrderView();
-        }
 
         private void ShowOrderView()
         {

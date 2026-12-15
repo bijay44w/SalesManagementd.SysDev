@@ -185,16 +185,20 @@ namespace SalesManagement_SysDev
                     .ToList();
 
                 // 注文ID検索
-                string orderId =
-                    txt_SearchOrderId.Text.Trim();
+                string orderId = txt_SearchOrderId.Text.Trim();
 
                 if (!string.IsNullOrWhiteSpace(orderId))
                 {
-                    result = result
-                        .Where(o => o.OrderId.Contains(
-                            orderId,
-                            StringComparison.OrdinalIgnoreCase))
-                        .ToList();
+                    if (int.TryParse(orderId, out int searchId))
+                    {
+                        result = result
+                            .Where(o => o.Id == searchId)
+                            .ToList();
+                    }
+                    else
+                    {
+                        result.Clear();
+                    }
                 }
 
                 // 顧客名検索
@@ -337,7 +341,7 @@ namespace SalesManagement_SysDev
             {
                 Id = serviceModel.OrId,
 
-                OrderId = $"ORD{serviceModel.OrId:0000}",
+                OrderId = serviceModel.OrId.ToString(),
 
                 CustomerName = serviceModel.ClName,
 
@@ -622,8 +626,7 @@ namespace SalesManagement_SysDev
 
                 txt_EditTitle.Text = "注文編集";
 
-                txt_EditOrderId.Text =
-                    $"ORD{order.OrId:0000}";
+                txt_EditOrderId.Text =order.OrId.ToString();
 
                 btn_SaveOrder.Content = "注文を更新";
 
@@ -1021,7 +1024,7 @@ namespace SalesManagement_SysDev
                     transaction.Commit();
 
                     MessageBox.Show(
-                        $"注文を登録しました。\n注文ID：ORD{newOrder.OrId:0000}",
+                         $"注文を登録しました。\n注文ID：{newOrder.OrId}",
                         "登録完了",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
@@ -1485,7 +1488,7 @@ namespace SalesManagement_SysDev
                 transaction.Commit();
 
                 MessageBox.Show(
-                    $"注文ID「ORD{order.OrId:0000}」を確定しました。\n\n" +
+                    $"注文ID「{order.OrId}」を確定しました。\n\n" +
                     "・全商品の在庫を減算しました。\n" +
                     "・出荷管理にデータを登録しました。\n" +
                     "・注文状態を確定済みに変更しました。",
