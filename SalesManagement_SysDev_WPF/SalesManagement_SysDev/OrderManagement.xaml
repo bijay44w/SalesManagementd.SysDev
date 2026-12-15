@@ -453,7 +453,7 @@
 
         <!-- 注文一覧 -->
         <Border Grid.Row="3"
-                Background="#FFFFFF"
+                Background="#F0F0F0"
                 BorderBrush="#CBD5E1"
                 BorderThickness="1"
                 CornerRadius="6"
@@ -472,7 +472,7 @@
                       HorizontalGridLinesBrush="#E2E8F0"
                       MinRowHeight="36"
                       ColumnHeaderHeight="36"
-                      Background="#FFFFFF"
+                      Background="#F0F0F0"
                       RowBackground="#FFFFFF"
                       AlternatingRowBackground="#F7FAFC"
                       BorderThickness="0"

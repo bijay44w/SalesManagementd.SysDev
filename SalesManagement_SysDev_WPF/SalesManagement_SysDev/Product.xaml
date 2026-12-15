@@ -613,7 +613,7 @@
                             <ColumnDefinition Width="220" />
                         </Grid.ColumnDefinitions>
                         <Button Grid.Column="0" Content="キャンセル" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" Click="btn_CloseProductHide_Click" />
-                        <Button Grid.Column="1" Content="管理フラグを 2 (非表示) に更新" Style="{StaticResource DangerButtonStyle}" Click="btn_ExecuteProductHide_Click" />
+                        <Button Grid.Column="1" Content="非表示にする" Style="{StaticResource DangerButtonStyle}" Click="btn_ExecuteProductHide_Click" />
                     </Grid>
                 </StackPanel>
             </Border>
