@@ -1,0 +1,248 @@
+<UserControl x:Class="SalesManagement_SysDev.AiAssistantPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#FFFFFF"
+             FontFamily="MS UI Gothic, Meiryo, Yu Gothic UI"
+             FontSize="12">
+
+    <UserControl.Resources>
+        <Style x:Key="QuickChipButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#F3F4F6"/>
+            <Setter Property="Foreground" Value="#111827"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="0,0,8,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#E5F1FB"/>
+                                <Setter Property="BorderBrush" Value="#0078D7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#0078D7"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#005A9E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#106EBE"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="#FFFFFF" Margin="24,18,24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 1. Header with Back to MainMenu -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0" LastChildFill="False">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
+                    <TextBlock Text="🤖" FontSize="24" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="システムAIアシスタント &amp; 自動操作ボット"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="#111827"
+                               VerticalAlignment="Center"/>
+                    <Border Background="#E5F1FB" BorderBrush="#93C5FD" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="全12業務対応・リアルタイムDB連携" FontSize="11" Foreground="#1E40AF" FontWeight="SemiBold"/>
+                    </Border>
+                </StackPanel>
+
+                <Button x:Name="btn_BackToMainMenu"
+                        DockPanel.Dock="Right"
+                        Content="← メインメニューへ戻る"
+                        Style="{StaticResource QuickChipButtonStyle}"
+                        Padding="14,7"
+                        Margin="0"
+                        FontWeight="SemiBold"
+                        Click="btn_BackToMainMenu_Click"/>
+            </DockPanel>
+
+            <WrapPanel Grid.Row="1" Margin="0,8,0,0">
+                <TextBlock Text="ログオンユーザー: " Foreground="#4B5563"/>
+                <TextBlock x:Name="lbl_User" Text="管理者" FontWeight="Bold" Foreground="#111827" Margin="0,0,16,0"/>
+                <TextBlock Text="所属営業所: " Foreground="#4B5563"/>
+                <TextBlock x:Name="lbl_Store" Text="本社営業所" FontWeight="SemiBold" Foreground="#111827" Margin="0,0,16,0"/>
+                <TextBlock Text="権限: " Foreground="#4B5563"/>
+                <TextBlock x:Name="lbl_Role" Text="管理者" FontWeight="SemiBold" Foreground="#111827"/>
+            </WrapPanel>
+        </Grid>
+
+        <!-- 2. Quick Prompt & Automatic Bot Chips -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+            <Button Content="🤖 自動ボット診断 (全業務チェック)" Style="{StaticResource QuickChipButtonStyle}" Background="#EFF6FF" BorderBrush="#93C5FD" Foreground="#1E40AF" FontWeight="SemiBold" Tag="自動チェック実行" Click="QuickPrompt_Click"/>
+            <Button Content="📊 システム状況サマリー" Style="{StaticResource QuickChipButtonStyle}" Tag="システム状況サマリー" Click="QuickPrompt_Click"/>
+            <Button Content="⚠️ 在庫不足チェック" Style="{StaticResource QuickChipButtonStyle}" Tag="在庫不足チェック" Click="QuickPrompt_Click"/>
+            <Button Content="📦 未確定の受注・出荷" Style="{StaticResource QuickChipButtonStyle}" Tag="未確定の受注・出荷" Click="QuickPrompt_Click"/>
+            <Button Content="🧭 業務フロー案内" Style="{StaticResource QuickChipButtonStyle}" Tag="業務フローを教えて" Click="QuickPrompt_Click"/>
+            <Button Content="❓ できること一覧" Style="{StaticResource QuickChipButtonStyle}" Tag="できること一覧" Click="QuickPrompt_Click"/>
+        </WrapPanel>
+
+        <!-- 3. Chat Area -->
+        <Border Grid.Row="2" BorderBrush="#D1D5DB" BorderThickness="1" Background="#FAFAFA" CornerRadius="4" Padding="12">
+            <ScrollViewer x:Name="sv_Chat" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="ic_ChatMessages">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,12">
+                                <!-- AI Message -->
+                                <Border HorizontalAlignment="Left"
+                                        MaxWidth="820"
+                                        Background="#FFFFFF"
+                                        BorderBrush="#D1D5DB"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="12,10">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsUser}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <TextBlock Text="🤖 システムAI" FontWeight="Bold" FontSize="11.5" Foreground="#0078D7"/>
+                                            <TextBlock Text="{Binding Timestamp}" FontSize="10.5" Foreground="#6B7280" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="#111827" FontSize="13" LineHeight="20"/>
+                                        <ItemsControl ItemsSource="{Binding Actions}" Margin="0,8,0,0">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="{Binding Label}"
+                                                            Style="{StaticResource QuickChipButtonStyle}"
+                                                            Background="#E5F1FB"
+                                                            BorderBrush="#93C5FD"
+                                                            Foreground="#1E3A8A"
+                                                            FontWeight="SemiBold"
+                                                            Click="AiActionButton_Click"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- User Message -->
+                                <Border HorizontalAlignment="Right"
+                                        MaxWidth="640"
+                                        Background="#E5F1FB"
+                                        BorderBrush="#93C5FD"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="12,8">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsUser}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,3">
+                                            <TextBlock Text="{Binding Timestamp}" FontSize="10.5" Foreground="#6B7280" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="あなた" FontWeight="Bold" FontSize="11.5" Foreground="#1E40AF"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="#111827" FontSize="13"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- 4. Input Bar -->
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="txt_AiInput"
+                     Grid.Column="0"
+                     Height="40"
+                     Padding="10,8"
+                     FontSize="13"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="#9CA3AF"
+                     BorderThickness="1"
+                     KeyDown="txt_AiInput_KeyDown"
+                     ToolTip="質問・検索・自動ボットコマンドを入力してEnterで送信"/>
+
+            <Button x:Name="btn_SendAi"
+                    Grid.Column="1"
+                    Content="送信"
+                    Style="{StaticResource PrimaryActionButtonStyle}"
+                    Height="40"
+                    Margin="8,0,0,0"
+                    Click="btn_SendAi_Click"/>
+
+            <Button x:Name="btn_ClearChat"
+                    Grid.Column="2"
+                    Content="クリア"
+                    Style="{StaticResource QuickChipButtonStyle}"
+                    Height="40"
+                    Margin="8,0,0,0"
+                    Click="btn_ClearChat_Click"/>
+        </Grid>
+    </Grid>
+</UserControl>

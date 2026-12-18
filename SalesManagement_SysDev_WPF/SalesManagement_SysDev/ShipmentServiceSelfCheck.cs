@@ -23,6 +23,8 @@ namespace SalesManagement_SysDev
             var service = new ShipmentService();
             int passedTests = 0;
             int createdShId = 0;
+            int createdTempOrderId = 0;
+            var originalStockQuantities = new Dictionary<int, int>();
 
             try
             {
@@ -32,13 +34,50 @@ namespace SalesManagement_SysDev
                 var orders = service.GetOrders();
                 var products = service.GetProducts();
 
-                if (offices.Count == 0 || clients.Count == 0 || orders.Count == 0)
+                if (offices.Count == 0 || clients.Count == 0 || products.Count == 0)
                 {
-                    Console.WriteLine("[ERROR] 必要なマスタデータまたは受注データが存在しません。");
+                    Console.WriteLine("[ERROR] 必要なマスタデータが存在しません。");
                     return 1;
                 }
 
-                var targetOrder = orders.First();
+                // 未出荷の受注を優先して選択し、無ければテスト用受注を一時作成する
+                var targetOrder = orders.FirstOrDefault(o =>
+                    !o.TShipments.Any(s => s.ShFlag != 2) &&
+                    o.TOrderDetails != null && o.TOrderDetails.Count > 0);
+
+                if (targetOrder == null)
+                {
+                    using var setupCtx = new SalesManagementContext();
+                    var stockedProduct = setupCtx.TStocks
+                        .Where(s => s.StFlag == 0 && s.StQuantity >= 1)
+                        .OrderByDescending(s => s.StQuantity)
+                        .FirstOrDefault();
+
+                    int prId = stockedProduct?.PrId ?? products.First().PrId;
+                    var tempOrder = new TOrder
+                    {
+                        SoId = offices.First().SoId,
+                        EmId = employees.FirstOrDefault()?.EmId ?? 1,
+                        ClId = clients.First().ClId,
+                        ClCharge = "テスト担当",
+                        OrDate = DateTime.Today,
+                        OrStateFlag = 1,
+                        OrFlag = 0
+                    };
+                    setupCtx.TOrders.Add(tempOrder);
+                    setupCtx.SaveChanges();
+
+                    setupCtx.TOrderDetails.Add(new TOrderDetail
+                    {
+                        OrId = tempOrder.OrId,
+                        PrId = prId,
+                        OrQuantity = 1
+                    });
+                    setupCtx.SaveChanges();
+
+                    createdTempOrderId = tempOrder.OrId;
+                    targetOrder = service.GetOrders().First(o => o.OrId == createdTempOrderId);
+                }
 
                 // 1. 出荷登録機能
                 var newShipment = new TShipment
@@ -112,6 +151,15 @@ namespace SalesManagement_SysDev
                 }
 
                 // 5. 出荷更新機能 (確定・在庫減算検証)
+                using (var stockSnapCtx = new SalesManagementContext())
+                {
+                    var prIds = shDetails.Select(d => d.PrId).Distinct().ToList();
+                    foreach (var st in stockSnapCtx.TStocks.Where(s => prIds.Contains(s.PrId) && s.StFlag == 0))
+                    {
+                        originalStockQuantities[st.StId] = st.StQuantity;
+                    }
+                }
+
                 var (updSuccess, updMsg) = service.UpdateShipment(
                     createdShId,
                     emId: employees.First().EmId,
@@ -174,6 +222,24 @@ namespace SalesManagement_SysDev
                         if (shToRemove != null)
                         {
                             context.TShipments.Remove(shToRemove);
+                        }
+                        foreach (var kv in originalStockQuantities)
+                        {
+                            var st = context.TStocks.FirstOrDefault(s => s.StId == kv.Key);
+                            if (st != null)
+                            {
+                                st.StQuantity = kv.Value;
+                            }
+                        }
+                        if (createdTempOrderId > 0)
+                        {
+                            var odToRemove = context.TOrderDetails.Where(d => d.OrId == createdTempOrderId).ToList();
+                            context.TOrderDetails.RemoveRange(odToRemove);
+                            var orToRemove = context.TOrders.FirstOrDefault(o => o.OrId == createdTempOrderId);
+                            if (orToRemove != null)
+                            {
+                                context.TOrders.Remove(orToRemove);
+                            }
                         }
                         context.SaveChanges();
                     }
