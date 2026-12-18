@@ -95,6 +95,21 @@ namespace SalesManagement_SysDev
                         : Visibility.Collapsed;
                 }
             }
+
+            sb_HdrMaster.Visibility = new[] { "03", "04", "05", "06" }
+                .Any(t => RoleHelper.CanAccessModule(_loggedInEmployee, t))
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            sb_HdrSalesFlow.Visibility = new[] { "08", "09", "12", "13", "14", "07" }
+                .Any(t => RoleHelper.CanAccessModule(_loggedInEmployee, t))
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            sb_HdrPurchaseFlow.Visibility = new[] { "10", "11" }
+                .Any(t => RoleHelper.CanAccessModule(_loggedInEmployee, t))
+                ? Visibility.Visible
+                : Visibility.Collapsed;
         }
 
         #region User Profile & Password Change Modal
