@@ -17,7 +17,7 @@ namespace SalesManagement_SysDev
         public string ClPhone { get; set; } = string.Empty;
         public string ClFax { get; set; } = string.Empty;
         public int ClFlag { get; set; }
-        public string FlagDisplay => ClFlag == 2 ? "非表示 (2)" : "通常 (0)";
+        public string FlagDisplay => ClFlag == 2 ? "非表示" : "通常";
         public string ClHidden { get; set; } = string.Empty;
     }
 
@@ -25,7 +25,7 @@ namespace SalesManagement_SysDev
     {
         /// <summary>
         /// 3.1 顧客登録機能: 入力された顧客情報を顧客テーブルに登録する。
-        /// </summary>
+        /// </summary>//
         public (bool Success, string Message, MClient? Client) RegisterClient(MClient client)
         {
             if (client == null)

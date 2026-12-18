@@ -275,12 +275,7 @@
                         </Grid>
 
                         <!-- 在庫連携ガイドバナー -->
-                        <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,14">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="ℹ️" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
-
+             
                         <!-- アラートバナー -->
                         <Border x:Name="border_RegErrorAlert" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10" Visibility="Collapsed">
                             <TextBlock x:Name="txt_RegErrorMessage" Foreground="#B91C1C" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -386,7 +381,7 @@
                                     <TextBlock Text="✎" FontSize="20" Foreground="#2563EB" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="4.2 商品更新" FontSize="18" FontWeight="Bold" Foreground="#1E293B" />
+                                    <TextBlock Text="商品更新" FontSize="18" FontWeight="Bold" Foreground="#1E293B" />
                                     <TextBlock Text="商品テーブルにある商品情報を更新します。" FontSize="11" Foreground="#64748B" />
                                 </StackPanel>
                             </StackPanel>
