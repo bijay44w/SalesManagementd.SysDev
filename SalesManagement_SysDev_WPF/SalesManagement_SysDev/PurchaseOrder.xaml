@@ -549,365 +549,338 @@
         <Grid x:Name="modal_OrderEdit"
               Grid.RowSpan="4"
               Visibility="Collapsed"
-              Panel.ZIndex="100"
-              Background="#80000000"
-              MouseLeftButtonDown="modal_OrderEdit_Backdrop_MouseLeftButtonDown">
+              Panel.ZIndex="1000">
+            <Border Background="#66000000"
+                    MouseLeftButtonDown="modal_OrderEdit_Backdrop_MouseLeftButtonDown"/>
 
-            <Border MaxWidth="760"
-                    MaxHeight="720"
+            <Border MaxWidth="680"
+                    MaxHeight="740"
                     Margin="16"
-                    Background="White"
-                    BorderBrush="#CBD5E1"
+                    Background="#FFFFFF"
+                    CornerRadius="12"
+                    BorderBrush="#E2E8F0"
                     BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="22"
+                    Padding="28,24"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Center"
                     MouseLeftButtonDown="EditDialog_MouseLeftButtonDown">
+                <Border.Effect>
+                    <DropShadowEffect Color="#000000"
+                                      Opacity="0.18"
+                                      BlurRadius="25"
+                                      ShadowDepth="6"
+                                      Direction="270"/>
+                </Border.Effect>
 
-                <Grid>
-
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="170"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- ダイアログタイトル -->
-                    <Border Grid.Row="0"
-                            Background="#2563EB"
-                            CornerRadius="5"
-                            Padding="14,11"
-                            Margin="0,0,0,15">
-
-                        <TextBlock x:Name="txt_EditTitle"
-                                   Text="発注登録"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="White"/>
-                    </Border>
-
-                    <!-- 仕入先・発注日 -->
-                    <Grid Grid.Row="1"
-                          Margin="0,0,0,14">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="0.7*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="1.7*"/>
-                            <ColumnDefinition Width="14"/>
-                            <ColumnDefinition Width="1.1*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0">
-
-                            <TextBlock Text="メーカーID"
-                                       FontWeight="SemiBold"
-                                       Foreground="#243B5A"
-                                       Margin="0,0,0,5"/>
-
-                            <TextBox x:Name="txt_EditMakerId"
-                                     Height="35"
-                                     Padding="8,0"
-                                     FontSize="14"
-                                     VerticalContentAlignment="Center"
-                                     IsReadOnly="True"
-                                     Background="#E2E8F0"
-                                     Foreground="#0F172A"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="2">
-
-                            <TextBlock Text="仕入先名（メーカー）"
-                                       FontWeight="SemiBold"
-                                       Foreground="#243B5A"
-                                       Margin="0,0,0,5"/>
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-
-                                <ComboBox x:Name="cmb_EditSupplierName"
-                                          Grid.Column="0"
-                                          Height="35"
-                                          FontSize="14"
-                                          IsEditable="False"
-                                          DisplayMemberPath="MaName"
-                                          SelectedValuePath="MakerId"
-                                          SelectionChanged="cmb_EditSupplierName_SelectionChanged"/>
-
-                                <Button x:Name="btn_ClearEditMaker"
-                                        Grid.Column="2"
-                                        Content="解除"
-                                        Height="35"
-                                        Width="48"
-                                        Background="#E2E8F0"
-                                        Foreground="#334155"
-                                        BorderBrush="#CBD5E1"
-                                        BorderThickness="1"
-                                        FontSize="12"
-                                        Cursor="Hand"
-                                        ToolTip="メーカーの選択・絞り込みを解除します"
-                                        Click="btn_ClearEditMaker_Click"/>
-                            </Grid>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="4">
-
-                            <TextBlock Text="発注日"
-                                       FontWeight="SemiBold"
-                                       Foreground="#243B5A"
-                                       Margin="0,0,0,5"/>
-
-                            <DatePicker x:Name="dp_EditOrderDate"
-                                        Height="35"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- 商品明細入力 -->
-                    <Border Grid.Row="2"
-                            Background="#F1F5F9"
-                            BorderBrush="#CBD5E1"
-                            BorderThickness="1"
-                            CornerRadius="5"
-                            Padding="12"
-                            Margin="0,0,0,10">
-
-                        <StackPanel>
-
-                            <TextBlock Text="発注商品明細"
-                                       FontSize="14"
-                                       FontWeight="Bold"
-                                       Foreground="#2563EB"
-                                       Margin="0,0,0,10"/>
-
-                            <Grid>
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="1.2*"/>
-                                    <ColumnDefinition Width="1.5*"/>
-                                    <ColumnDefinition Width="0.7*"/>
-                                    <ColumnDefinition Width="1*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0"
-                                            Margin="0,0,7,0">
-
-                                    <TextBlock Text="商品コード"
-                                               FontSize="11"
-                                               Margin="0,0,0,4"/>
-
-                                    <ComboBox x:Name="cmb_EditProductCode"
-                                              Height="30"
-                                              Padding="6,0"
-                                              IsEditable="False"
-                                              IsTextSearchEnabled="True"
-                                              DisplayMemberPath="ProductCode"
-                                              SelectedValuePath="ProductId"
-                                              SelectionChanged="cmb_EditProductCode_SelectionChanged"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- ヘッダー -->
+                        <Grid Margin="0,0,0,16">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Background="#E6FFFA"
+                                        CornerRadius="8"
+                                        Width="36"
+                                        Height="36"
+                                        Margin="0,0,10,0">
+                                    <TextBlock Text="＋"
+                                               FontSize="20"
+                                               Foreground="#008080"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               FontWeight="Bold"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="txt_EditTitle"
+                                               Text="新規発注登録"
+                                               FontSize="17"
+                                               FontWeight="Bold"
+                                               Foreground="#0F172A"/>
                                 </StackPanel>
+                            </StackPanel>
 
-                                <StackPanel Grid.Column="1"
-                                            Margin="0,0,7,0">
-
-                                    <TextBlock Text="商品名"
-                                               FontSize="11"
-                                               Margin="0,0,0,4"/>
-
-                                    <ComboBox x:Name="cmb_EditProductName"
-                                              Height="30"
-                                              Padding="6,0"
-                                              IsEditable="False"
-                                              IsTextSearchEnabled="True"
-                                              DisplayMemberPath="ProductName"
-                                              SelectedValuePath="ProductId"
-                                              SelectionChanged="cmb_EditProductName_SelectionChanged"/>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="2"
-                                            Margin="0,0,7,0">
-
-                                    <TextBlock Text="発注数量"
-                                               FontSize="11"
-                                               Margin="0,0,0,4"/>
-
-                                    <TextBox x:Name="txt_EditQuantity"
-                                             Height="30"
-                                             Padding="6,0"
-                                             VerticalContentAlignment="Center"
-                                             Text="1"/>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="3">
-
-                                    <TextBlock Text="単価（円）"
-                                               FontSize="11"
-                                               Margin="0,0,0,4"/>
-
-                                    <TextBox x:Name="txt_EditUnitPrice"
-                                             Height="30"
-                                             Padding="6,0"
-                                             VerticalContentAlignment="Center"
-                                             IsReadOnly="True"
-                                             Background="#E2E8F0"/>
-                                </StackPanel>
-                            </Grid>
-
-                            <Button x:Name="btn_EditAddDetail"
-                                    Content="＋ 明細を追加"
-                                    Height="32"
-                                    Width="125"
-                                    HorizontalAlignment="Right"
-                                    Margin="0,10,0,0"
-                                    Background="#007F79"
-                                    Foreground="White"
+                            <Button HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Width="28"
+                                    Height="28"
+                                    Background="#F1F5F9"
                                     BorderThickness="0"
-                                    Click="btn_EditAddDetail_Click"/>
-                        </StackPanel>
-                    </Border>
+                                    Cursor="Hand"
+                                    Click="btn_EditCancel_Click">
+                                <TextBlock Text="✕"
+                                           FontSize="13"
+                                           Foreground="#64748B"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Button>
+                        </Grid>
 
-                    <!-- 明細一覧 -->
-                    <DataGrid x:Name="dg_EditDetails"
-                              Grid.Row="3"
-                              AutoGenerateColumns="False"
-                              CanUserAddRows="False"
-                              IsReadOnly="True"
-                              SelectionMode="Single"
-                              SelectionUnit="FullRow"
-                              HeadersVisibility="Column"
-                              RowHeight="30"
-                              FontSize="12"
-                              Background="White"
-                              BorderBrush="#CBD5E1"
-                              BorderThickness="1"
-                              Margin="0,0,0,10">
+                        <Separator Background="#E2E8F0" Margin="0,0,0,14"/>
 
-                        <DataGrid.Columns>
+                        <!-- 仕入先・発注日 -->
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="0.7*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="1.7*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="1.1*"/>
+                            </Grid.ColumnDefinitions>
 
-                            <DataGridTextColumn Header="商品コード"
-                                                Binding="{Binding ProductCode}"
-                                                Width="1.1*"/>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="メーカーID"
+                                           FontWeight="SemiBold"
+                                           Foreground="#334155"
+                                           Margin="0,0,0,4"/>
+                                <TextBox x:Name="txt_EditMakerId"
+                                         Style="{StaticResource SearchTextBoxStyle}"
+                                         Height="32"
+                                         IsReadOnly="True"
+                                         Background="#F1F5F9"
+                                         Foreground="#0F172A"/>
+                            </StackPanel>
 
-                            <DataGridTextColumn Header="商品名"
-                                                Binding="{Binding ProductName}"
-                                                Width="1.5*"/>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="仕入先名（メーカー） *"
+                                           FontWeight="SemiBold"
+                                           Foreground="#334155"
+                                           Margin="0,0,0,4"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
 
-                            <DataGridTextColumn Header="数量"
-                                                Binding="{Binding Quantity}"
-                                                Width="0.6*"/>
+                                    <ComboBox x:Name="cmb_EditSupplierName"
+                                              Grid.Column="0"
+                                              Height="32"
+                                              VerticalContentAlignment="Center"
+                                              IsEditable="False"
+                                              DisplayMemberPath="MaName"
+                                              SelectedValuePath="MakerId"
+                                              SelectionChanged="cmb_EditSupplierName_SelectionChanged"/>
 
-                            <DataGridTextColumn Header="単価"
-                                                Binding="{Binding UnitPrice, StringFormat={}{0:N0} 円}"
-                                                Width="1*"/>
+                                    <Button x:Name="btn_ClearEditMaker"
+                                            Grid.Column="2"
+                                            Style="{StaticResource ClearButtonStyle}"
+                                            Content="解除"
+                                            Height="32"
+                                            MinWidth="52"
+                                            Padding="10,0"
+                                            Margin="0"
+                                            FontSize="12"
+                                            ToolTip="メーカーの選択・絞り込みを解除します"
+                                            Click="btn_ClearEditMaker_Click"/>
+                                </Grid>
+                            </StackPanel>
 
-                            <DataGridTextColumn Header="小計"
-                                                Binding="{Binding Subtotal, StringFormat={}{0:N0} 円}"
-                                                Width="1*"/>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="発注日 *"
+                                           FontWeight="SemiBold"
+                                           Foreground="#334155"
+                                           Margin="0,0,0,4"/>
+                                <DatePicker x:Name="dp_EditOrderDate"
+                                            Style="{StaticResource EditDatePickerStyle}"
+                                            Height="32"/>
+                            </StackPanel>
+                        </Grid>
 
-                        </DataGrid.Columns>
-                    </DataGrid>
+                        <!-- 発注商品明細カード -->
+                        <Border Background="#F8FAFC"
+                                BorderBrush="#E2E8F0"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="14,12"
+                                Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="発注商品明細"
+                                           FontWeight="Bold"
+                                           Foreground="#334155"
+                                           Margin="0,0,0,8"/>
 
-                    <!-- 明細削除 -->
-                    <Button x:Name="btn_EditRemoveDetail"
-                            Grid.Row="4"
-                            Content="選択した明細を削除"
-                            Height="30"
-                            Width="150"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Top"
-                            Background="#DC2626"
-                            Foreground="White"
-                            BorderThickness="0"
-                            Click="btn_EditRemoveDetail_Click"
-                            Margin="0,0,0,10"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.0*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="1.8*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="0.75*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="1.0*"/>
+                                    </Grid.ColumnDefinitions>
 
-                    <!-- 発注状態・合計 -->
-                    <Grid Grid.Row="5"
-                          Margin="0,0,0,10">
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="商品コード"
+                                                   FontSize="11"
+                                                   Foreground="#64748B"
+                                                   Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="cmb_EditProductCode"
+                                                  Height="30"
+                                                  VerticalContentAlignment="Center"
+                                                  IsEditable="False"
+                                                  IsTextSearchEnabled="True"
+                                                  DisplayMemberPath="ProductCode"
+                                                  SelectedValuePath="ProductId"
+                                                  SelectionChanged="cmb_EditProductCode_SelectionChanged"/>
+                                    </StackPanel>
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="商品名"
+                                                   FontSize="11"
+                                                   Foreground="#64748B"
+                                                   Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="cmb_EditProductName"
+                                                  Height="30"
+                                                  VerticalContentAlignment="Center"
+                                                  IsEditable="False"
+                                                  IsTextSearchEnabled="True"
+                                                  DisplayMemberPath="ProductName"
+                                                  SelectedValuePath="ProductId"
+                                                  SelectionChanged="cmb_EditProductName_SelectionChanged"/>
+                                    </StackPanel>
 
-                        <StackPanel Grid.Column="0">
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="発注数量"
+                                                   FontSize="11"
+                                                   Foreground="#64748B"
+                                                   Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txt_EditQuantity"
+                                                 Style="{StaticResource SearchTextBoxStyle}"
+                                                 Text="1"/>
+                                    </StackPanel>
 
+                                    <StackPanel Grid.Column="6">
+                                        <TextBlock Text="単価（円）"
+                                                   FontSize="11"
+                                                   Foreground="#64748B"
+                                                   Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txt_EditUnitPrice"
+                                                 Style="{StaticResource SearchTextBoxStyle}"
+                                                 IsReadOnly="True"
+                                                 Background="#F1F5F9"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- 商品追加・削除ボタン -->
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            Margin="0,10,0,8">
+                                    <Button x:Name="btn_EditAddDetail"
+                                            Style="{StaticResource ActionButtonStyle}"
+                                            Background="#0284C7"
+                                            Foreground="#FFFFFF"
+                                            Height="32"
+                                            MinWidth="110"
+                                            Margin="0,0,8,0"
+                                            Content="商品を追加"
+                                            Click="btn_EditAddDetail_Click"/>
+
+                                    <Button x:Name="btn_EditRemoveDetail"
+                                            Style="{StaticResource ActionButtonStyle}"
+                                            Background="#DC2626"
+                                            Foreground="#FFFFFF"
+                                            Height="32"
+                                            MinWidth="125"
+                                            Margin="0"
+                                            Content="選択商品を削除"
+                                            Click="btn_EditRemoveDetail_Click"/>
+                                </StackPanel>
+
+                                <!-- 明細一覧 -->
+                                <DataGrid x:Name="dg_EditDetails"
+                                          Height="145"
+                                          AutoGenerateColumns="False"
+                                          CanUserAddRows="False"
+                                          IsReadOnly="True"
+                                          SelectionMode="Single"
+                                          SelectionUnit="FullRow"
+                                          HeadersVisibility="Column"
+                                          GridLinesVisibility="Horizontal"
+                                          HorizontalGridLinesBrush="#E2E8F0"
+                                          RowHeight="28"
+                                          FontSize="12"
+                                          Background="#FFFFFF"
+                                          BorderBrush="#CBD5E1"
+                                          BorderThickness="1"
+                                          Margin="0,0,0,6">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="商品コード"
+                                                            Binding="{Binding ProductCode}"
+                                                            Width="0.9*"/>
+                                        <DataGridTextColumn Header="商品名"
+                                                            Binding="{Binding ProductName}"
+                                                            Width="1.7*"/>
+                                        <DataGridTextColumn Header="数量"
+                                                            Binding="{Binding Quantity}"
+                                                            Width="0.6*"/>
+                                        <DataGridTextColumn Header="単価"
+                                                            Binding="{Binding UnitPrice, StringFormat={}{0:N0} 円}"
+                                                            Width="0.9*"/>
+                                        <DataGridTextColumn Header="小計"
+                                                            Binding="{Binding Subtotal, StringFormat={}{0:N0} 円}"
+                                                            Width="1.0*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            Margin="0,4,0,0">
+                                    <TextBlock Text="合計金額: "
+                                               FontWeight="Bold"
+                                               FontSize="14"
+                                               Foreground="#008080"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="txt_EditTotalAmount"
+                                               Text="0 円"
+                                               FontSize="15"
+                                               FontWeight="Bold"
+                                               Foreground="#008080"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 発注状態 -->
+                        <StackPanel Margin="0,0,0,10">
                             <TextBlock Text="発注状態"
                                        FontWeight="SemiBold"
-                                       Foreground="#243B5A"
-                                       Margin="0,0,0,5"/>
-
+                                       Foreground="#334155"
+                                       Margin="0,0,0,4"/>
                             <ComboBox x:Name="cmb_EditOrderStatus"
-                                      Height="32"
+                                      Height="30"
                                       SelectedIndex="0">
-
                                 <ComboBoxItem Content="未発注"/>
                                 <ComboBoxItem Content="発注済み"/>
                                 <ComboBoxItem Content="入荷待ち"/>
                                 <ComboBoxItem Content="完了"/>
-
                             </ComboBox>
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1"
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Bottom"
-                                    Margin="20,0,0,0">
+                        <!-- エラー表示 -->
+                        <TextBlock x:Name="txt_EditError"
+                                   Foreground="#DC2626"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Visibility="Collapsed"
+                                   Margin="0,0,0,10"/>
 
-                            <TextBlock Text="発注合計金額"
-                                       Foreground="#64748B"
-                                       FontSize="11"
-                                       HorizontalAlignment="Right"/>
+                        <!-- 操作ボタン -->
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right">
+                            <Button x:Name="btn_EditCancel"
+                                    Style="{StaticResource ClearButtonStyle}"
+                                    Content="キャンセル"
+                                    Margin="0,0,8,0"
+                                    Click="btn_EditCancel_Click"/>
 
-                            <TextBlock x:Name="txt_EditTotalAmount"
-                                       Text="0 円"
-                                       FontSize="20"
-                                       FontWeight="Bold"
-                                       Foreground="#2563EB"
-                                       HorizontalAlignment="Right"/>
+                            <Button x:Name="btn_EditSave"
+                                    Style="{StaticResource RegisterButtonStyle}"
+                                    Content="発注を登録する"
+                                    Margin="0"
+                                    Click="btn_EditSave_Click"/>
                         </StackPanel>
-                    </Grid>
-
-                    <!-- エラー表示 -->
-                    <TextBlock x:Name="txt_EditError"
-                               Grid.Row="6"
-                               Foreground="#DC2626"
-                               FontSize="12"
-                               TextWrapping="Wrap"
-                               Visibility="Collapsed"
-                               Margin="0,0,0,10"/>
-
-                    <!-- 操作ボタン -->
-                    <StackPanel Grid.Row="7"
-                                Orientation="Horizontal"
-                                HorizontalAlignment="Right">
-
-                        <Button x:Name="btn_EditCancel"
-                                Content="キャンセル"
-                                Height="36"
-                                MinWidth="110"
-                                Margin="0,0,8,0"
-                                Click="btn_EditCancel_Click"/>
-
-                        <Button x:Name="btn_EditSave"
-                                Content="登録"
-                                Height="36"
-                                MinWidth="110"
-                                Background="#007F79"
-                                Foreground="White"
-                                BorderThickness="0"
-                                Click="btn_EditSave_Click"/>
                     </StackPanel>
-
-                </Grid>
+                </ScrollViewer>
             </Border>
         </Grid>
 

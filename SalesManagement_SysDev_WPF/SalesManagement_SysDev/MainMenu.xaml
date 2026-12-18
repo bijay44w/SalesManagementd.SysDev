@@ -495,7 +495,7 @@
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Margin="0,4"
-                                Padding="18,13"
+                                Padding="18,12"
                                 MinHeight="116">
                             <Border.Effect>
                                 <DropShadowEffect Color="#0F172A" Opacity="0.06" BlurRadius="10" ShadowDepth="2" Direction="270"/>
@@ -504,13 +504,53 @@
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
 
-                                <TextBlock Grid.Row="0" Text="本日の業務ステータス / お知らせ" FontSize="15.5" FontWeight="Bold" Foreground="#0F172A"/>
-                                <TextBlock Grid.Row="1" Text="お知らせ・システム稼働状況" FontSize="11" Foreground="#64748B" Margin="0,2,0,10"/>
+                                <Grid Grid.Row="0" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
 
-                                <Grid Grid.Row="2">
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="本日の業務ステータス / お知らせ" FontSize="15.5" FontWeight="Bold" Foreground="#0F172A"/>
+                                        <TextBlock x:Name="txt_LastRefreshed" Text="お知らせ・システム稼働状況" FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                                        <Button x:Name="btn_RefreshDashboard"
+                                                Height="26"
+                                                Padding="10,0"
+                                                Margin="0,0,6,0"
+                                                Background="#F1F5F9"
+                                                BorderBrush="#CBD5E1"
+                                                BorderThickness="1"
+                                                FontSize="11"
+                                                FontWeight="SemiBold"
+                                                Foreground="#334155"
+                                                Cursor="Hand"
+                                                ToolTip="最新の件数・アラート状況を再取得します"
+                                                Click="btn_RefreshDashboard_Click">
+                                            <TextBlock Text="↻ 更新" VerticalAlignment="Center"/>
+                                        </Button>
+                                        <Button x:Name="btn_OpenStatusDetail"
+                                                Height="26"
+                                                Padding="10,0"
+                                                Background="#EFF6FF"
+                                                BorderBrush="#93C5FD"
+                                                BorderThickness="1"
+                                                FontSize="11"
+                                                FontWeight="SemiBold"
+                                                Foreground="#1D4ED8"
+                                                Cursor="Hand"
+                                                ToolTip="未処理内訳や安全在庫アラート商品の詳細を開きます"
+                                                Click="btn_OpenStatusDetail_Click">
+                                            <TextBlock Text="📊 詳細・内訳" VerticalAlignment="Center"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Grid.Row="1">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="1*"/>
                                         <ColumnDefinition Width="1"/>
@@ -521,14 +561,22 @@
                                         <ColumnDefinition Width="1.9*"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                    <StackPanel Grid.Column="0"
+                                                Margin="0,0,10,0"
+                                                Cursor="Hand"
+                                                ToolTip="クリックして本日の処理内訳を表示"
+                                                MouseLeftButtonUp="pnl_TodayProcessed_MouseLeftButtonUp">
                                         <TextBlock Text="本日処理件数" FontSize="11" Foreground="#64748B"/>
                                         <TextBlock x:Name="txt_TodayProcessedCount" Text="0件" FontSize="16" FontWeight="Bold" Foreground="#0F172A" Margin="0,3,0,0"/>
                                     </StackPanel>
 
                                     <Border Grid.Column="1" Background="#E2E8F0" Margin="0,2"/>
 
-                                    <StackPanel Grid.Column="2" Margin="12,0,10,0">
+                                    <StackPanel Grid.Column="2"
+                                                Margin="12,0,10,0"
+                                                Cursor="Hand"
+                                                ToolTip="クリックして未処理伝票の内訳・クイック移動を開く"
+                                                MouseLeftButtonUp="pnl_PendingAlert_MouseLeftButtonUp">
                                         <TextBlock Text="未処理アラート" FontSize="11" Foreground="#64748B"/>
                                         <TextBlock x:Name="txt_PendingAlertCount" Text="0件" FontSize="16" FontWeight="Bold" Foreground="#0F172A" Margin="0,3,0,0"/>
                                     </StackPanel>
@@ -542,7 +590,11 @@
 
                                     <Border Grid.Column="5" Background="#E2E8F0" Margin="0,2"/>
 
-                                    <StackPanel Grid.Column="6" Margin="12,0,0,0">
+                                    <StackPanel Grid.Column="6"
+                                                Margin="12,0,0,0"
+                                                Cursor="Hand"
+                                                ToolTip="クリックして詳細を確認"
+                                                MouseLeftButtonUp="pnl_SystemNotice_MouseLeftButtonUp">
                                         <TextBlock Text="お知らせ" FontSize="11" Foreground="#64748B"/>
                                         <TextBlock x:Name="txt_SystemNotice" Text="確認中..." FontSize="13.5" FontWeight="Bold" Foreground="#0F172A" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
@@ -647,6 +699,216 @@
                                 Content="閉じる"
                                 Click="btn_CloseHelpGuide_Click"/>
                     </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 本日の業務ステータス・アラート詳細モーダル -->
+        <Grid x:Name="modal_StatusDetail" Visibility="Collapsed" Panel.ZIndex="1000">
+            <Border Background="#66000000" MouseLeftButtonDown="modal_StatusDetail_Backdrop_Click"/>
+
+            <Border MaxWidth="780" MaxHeight="660" Margin="20"
+                    Background="#FFFFFF"
+                    CornerRadius="12"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="1"
+                    Padding="26,22"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect Color="#000000" Opacity="0.18" BlurRadius="25" ShadowDepth="6" Direction="270"/>
+                </Border.Effect>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- ヘッダー -->
+                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Background="#E0F2FE" CornerRadius="8" Width="36" Height="36" Margin="0,0,10,0">
+                                <TextBlock Text="📊" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="本日の業務ステータス・アラート詳細" FontSize="17" FontWeight="Bold" Foreground="#0F172A"/>
+                                <TextBlock x:Name="detail_txt_LastUpdated" Text="最終更新: --:--" FontSize="11.5" Foreground="#64748B"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Button HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Width="28" Height="28"
+                                Background="#F1F5F9"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                Click="btn_CloseStatusDetail_Click">
+                            <TextBlock Text="✕" FontSize="13" Foreground="#64748B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Button>
+                    </Grid>
+
+                    <Separator Grid.Row="1" Background="#E2E8F0" Margin="0,0,0,12"/>
+
+                    <!-- サマリーカード -->
+                    <UniformGrid Grid.Row="2" Columns="3" Margin="-4,0,-4,12">
+                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="4,0">
+                            <StackPanel>
+                                <TextBlock Text="本日処理件数 (合計)" FontSize="11" Foreground="#64748B"/>
+                                <TextBlock x:Name="detail_txt_TodayTotal" Text="0件" FontSize="18" FontWeight="Bold" Foreground="#0F172A" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="4,0">
+                            <StackPanel>
+                                <TextBlock Text="未処理伝票 (合計)" FontSize="11" Foreground="#92400E"/>
+                                <TextBlock x:Name="detail_txt_PendingTotal" Text="0件" FontSize="18" FontWeight="Bold" Foreground="#B45309" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="4,0">
+                            <StackPanel>
+                                <TextBlock Text="安全在庫不足 (要発注)" FontSize="11" Foreground="#1E40AF"/>
+                                <TextBlock x:Name="detail_txt_LowStockTotal" Text="0件" FontSize="18" FontWeight="Bold" Foreground="#1D4ED8" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <!-- タブ切り替え -->
+                    <TabControl x:Name="tab_StatusDetail" Grid.Row="3" BorderThickness="1" BorderBrush="#E2E8F0" Background="#FFFFFF">
+                        <TabItem Header=" 📋 業務別ステータス・未処理内訳 " Style="{StaticResource GuideTabItemStyle}">
+                            <DataGrid x:Name="dg_WorkflowStatus"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False"
+                                      SelectionMode="Single"
+                                      HeadersVisibility="Column"
+                                      GridLinesVisibility="Horizontal"
+                                      HorizontalGridLinesBrush="#E2E8F0"
+                                      RowHeight="34"
+                                      Margin="8"
+                                      BorderThickness="0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="業務画面" Binding="{Binding ModuleName}" Width="1.1*"/>
+                                    <DataGridTextColumn Header="対象ステータス" Binding="{Binding StatusLabel}" Width="1.3*"/>
+                                    <DataGridTextColumn Header="未処理件数" Binding="{Binding PendingText}" Width="0.9*"/>
+                                    <DataGridTextColumn Header="本日処理" Binding="{Binding TodayText}" Width="0.9*"/>
+                                    <DataGridTemplateColumn Header="操作" Width="105">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="画面を開く"
+                                                        Tag="{Binding Tag}"
+                                                        Visibility="{Binding ActionVisibility}"
+                                                        Height="24"
+                                                        Padding="10,0"
+                                                        Background="#EFF6FF"
+                                                        Foreground="#1D4ED8"
+                                                        BorderBrush="#93C5FD"
+                                                        BorderThickness="1"
+                                                        FontSize="11"
+                                                        FontWeight="SemiBold"
+                                                        Cursor="Hand"
+                                                        Click="btn_StatusRowNavigate_Click"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </TabItem>
+
+                        <TabItem Header=" ⚠️ 定量発注アラート (安全在庫不足) " Style="{StaticResource GuideTabItemStyle}">
+                            <Grid Margin="10">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0"
+                                           Text="現在庫数が安全在庫数を下回っている商品です（現在庫 &lt; 安全在庫）。"
+                                           FontSize="12" Foreground="#475569" Margin="0,0,0,8"/>
+
+                                <DataGrid x:Name="dg_LowStockAlerts"
+                                          Grid.Row="1"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          CanUserAddRows="False"
+                                          SelectionMode="Single"
+                                          HeadersVisibility="Column"
+                                          GridLinesVisibility="Horizontal"
+                                          HorizontalGridLinesBrush="#E2E8F0"
+                                          RowHeight="32"
+                                          BorderBrush="#E2E8F0"
+                                          BorderThickness="1">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="商品ID" Binding="{Binding ProductId}" Width="70"/>
+                                        <DataGridTextColumn Header="商品名" Binding="{Binding ProductName}" Width="1.6*"/>
+                                        <DataGridTextColumn Header="メーカー" Binding="{Binding MakerName}" Width="1.2*"/>
+                                        <DataGridTextColumn Header="現在庫" Binding="{Binding CurrentStockText}" Width="0.75*"/>
+                                        <DataGridTextColumn Header="安全在庫" Binding="{Binding SafetyStockText}" Width="0.75*"/>
+                                        <DataGridTextColumn Header="不足数" Binding="{Binding ShortageText}" Width="0.75*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                    <Button x:Name="btn_StatusGoInventory"
+                                            Content="在庫管理を開く"
+                                            Tag="05"
+                                            Height="30"
+                                            Padding="14,0"
+                                            Margin="0,0,8,0"
+                                            Background="#EFF6FF"
+                                            Foreground="#1D4ED8"
+                                            BorderBrush="#93C5FD"
+                                            BorderThickness="1"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Cursor="Hand"
+                                            Click="btn_StatusQuickNav_Click"/>
+                                    <Button x:Name="btn_StatusGoPurchase"
+                                            Content="発注管理を開く"
+                                            Tag="10"
+                                            Height="30"
+                                            Padding="14,0"
+                                            Background="#D97706"
+                                            Foreground="#FFFFFF"
+                                            BorderThickness="0"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Cursor="Hand"
+                                            Click="btn_StatusQuickNav_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </TabItem>
+                    </TabControl>
+
+                    <!-- フッター -->
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <Button Height="32"
+                                Padding="14,0"
+                                Margin="0,0,8,0"
+                                Background="#EFF6FF"
+                                Foreground="#1D4ED8"
+                                BorderBrush="#93C5FD"
+                                BorderThickness="1"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                Content="↻ 最新情報に更新"
+                                Click="btn_RefreshDashboard_Click"/>
+                        <Button Height="32"
+                                Width="96"
+                                Background="#F1F5F9"
+                                Foreground="#334155"
+                                BorderBrush="#94A3B8"
+                                BorderThickness="1"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                Content="閉じる"
+                                Click="btn_CloseStatusDetail_Click"/>
+                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>

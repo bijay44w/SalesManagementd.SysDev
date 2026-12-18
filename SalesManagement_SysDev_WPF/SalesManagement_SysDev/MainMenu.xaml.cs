@@ -21,6 +21,8 @@ namespace SalesManagement_SysDev
 
         private MEmployee? _loggedInEmployee;
         private bool _isRefreshingStats;
+        private bool _refreshPending;
+        private DashboardStats? _latestStats;
 
         public MainMenu()
         {
@@ -65,32 +67,33 @@ namespace SalesManagement_SysDev
         {
             if (_isRefreshingStats)
             {
+                _refreshPending = true;
                 return;
             }
 
             _isRefreshingStats = true;
             try
             {
-                var stats = await Task.Run(() => FetchDashboardStats());
-
-                if (!Dispatcher.HasShutdownStarted)
+                do
                 {
-                    ApplyDashboardStats(stats);
+                    _refreshPending = false;
+                    var stats = await Task.Run(() => FetchDashboardStats());
+                    _latestStats = stats;
+
+                    if (!Dispatcher.HasShutdownStarted)
+                    {
+                        ApplyDashboardStats(stats);
+                    }
                 }
+                while (_refreshPending && !Dispatcher.HasShutdownStarted);
             }
             catch
             {
                 if (!Dispatcher.HasShutdownStarted)
                 {
-                    if (FindName("txt_SystemStatus") is TextBlock statusText)
-                    {
-                        statusText.Text = "接続確認中";
-                        statusText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B45309"));
-                    }
-                    if (FindName("txt_SystemNotice") is TextBlock noticeText)
-                    {
-                        noticeText.Text = "データベース接続状態を確認してください";
-                    }
+                    SetTextIfPresent("txt_SystemStatus", "接続確認中", "#B45309");
+                    SetTextIfPresent("txt_SystemNotice", "データベース接続状態を確認してください");
+                    SetTextIfPresent("txt_LastRefreshed", "更新失敗（DB接続を確認してください）");
                 }
             }
             finally
@@ -103,6 +106,7 @@ namespace SalesManagement_SysDev
         {
             public int ClientCount { get; set; }
             public int ProductCount { get; set; }
+            public int StockCount { get; set; }
             public int LowStockCount { get; set; }
             public int EmployeeCount { get; set; }
             public int PendingOrderCount { get; set; }
@@ -116,7 +120,37 @@ namespace SalesManagement_SysDev
             public int PendingHattyuCount { get; set; }
             public int PendingWarehousingCount { get; set; }
             public int TodayWarehousingCount { get; set; }
+            public int TodayOrdersCount { get; set; }
+            public int TodayChumonCount { get; set; }
+            public int TodaySyukkoCount { get; set; }
+            public int TodayArrivalCount { get; set; }
+            public int TodayHattyuCount { get; set; }
             public int TodayProcessedCount { get; set; }
+            public DateTime RefreshedAt { get; set; }
+            public List<LowStockAlertItem> LowStockItems { get; set; } = new();
+        }
+
+        public sealed class LowStockAlertItem
+        {
+            public int ProductId { get; set; }
+            public string ProductName { get; set; } = string.Empty;
+            public string MakerName { get; set; } = string.Empty;
+            public int CurrentStock { get; set; }
+            public int SafetyStock { get; set; }
+            public int Shortage { get; set; }
+            public string CurrentStockText => $"{CurrentStock:N0} 個";
+            public string SafetyStockText => $"{SafetyStock:N0} 個";
+            public string ShortageText => $"{Shortage:N0} 個";
+        }
+
+        public sealed class WorkflowStatusItem
+        {
+            public string Tag { get; set; } = string.Empty;
+            public string ModuleName { get; set; } = string.Empty;
+            public string StatusLabel { get; set; } = string.Empty;
+            public string PendingText { get; set; } = string.Empty;
+            public string TodayText { get; set; } = string.Empty;
+            public Visibility ActionVisibility { get; set; }
         }
 
         private static DashboardStats FetchDashboardStats()
@@ -126,55 +160,74 @@ namespace SalesManagement_SysDev
 
             using var context = new SalesManagementContext();
 
+            // 各管理画面の一覧表示条件（非表示フラグ）に合わせて集計
             int clientCount = context.MClients.AsNoTracking().Count(x => x.ClFlag == 0);
             int productCount = context.MProducts.AsNoTracking().Count(x => x.PrFlag == 0);
-            int lowStockCount = context.TStocks
+            int stockCount = context.TStocks.AsNoTracking().Count(s => s.StFlag == 0);
+
+            var lowStockItems = context.TStocks
                 .AsNoTracking()
                 .Include(s => s.Pr)
-                .Count(s => s.StFlag == 0 && s.Pr.PrFlag == 0 && s.StQuantity <= s.Pr.PrSafetyStock);
-            int employeeCount = context.MEmployees.AsNoTracking().Count(x => x.EmFlag == 0);
+                    .ThenInclude(p => p.Ma)
+                .Where(s => s.StFlag == 0 && s.Pr.PrFlag == 0 && s.StQuantity < s.Pr.PrSafetyStock)
+                .OrderBy(s => s.StQuantity - s.Pr.PrSafetyStock)
+                .Select(s => new LowStockAlertItem
+                {
+                    ProductId = s.PrId,
+                    ProductName = s.Pr.PrName,
+                    MakerName = s.Pr.Ma != null ? s.Pr.Ma.MaName : "-",
+                    CurrentStock = s.StQuantity,
+                    SafetyStock = s.Pr.PrSafetyStock,
+                    Shortage = s.Pr.PrSafetyStock - s.StQuantity
+                })
+                .ToList();
+
+            int employeeCount = context.MEmployees.AsNoTracking().Count(x => x.EmFlag != 2);
 
             int pendingOrderCount = context.TOrders.AsNoTracking()
-                .Count(x => x.OrFlag == 0 && (x.OrStateFlag == null || x.OrStateFlag == 0));
+                .Count(x => x.OrFlag != 2 && (x.OrStateFlag == null || x.OrStateFlag == 0));
             int pendingChumonCount = context.TChumons.AsNoTracking()
-                .Count(x => x.ChFlag == 0 && (x.ChStateFlag == null || x.ChStateFlag == 0));
+                .Count(x => x.ChFlag != 2 && (x.ChStateFlag == null || x.ChStateFlag == 0));
             int pendingSyukkoCount = context.TSyukkos.AsNoTracking()
-                .Count(x => x.SyFlag == 0 && (x.SyStateFlag == null || x.SyStateFlag == 0));
+                .Count(x => x.SyFlag != 2 && (x.SyStateFlag == null || x.SyStateFlag == 0));
             int pendingArrivalCount = context.TArrivals.AsNoTracking()
-                .Count(x => x.ArFlag == 0 && (x.ArStateFlag == null || x.ArStateFlag == 0));
+                .Count(x => x.ArFlag != 2 && (x.ArStateFlag == null || x.ArStateFlag == 0));
             int pendingShipmentCount = context.TShipments.AsNoTracking()
-                .Count(x => x.ShFlag == 0 && (x.ShStateFlag == null || x.ShStateFlag == 0));
+                .Count(x => x.ShFlag != 2 && (x.ShStateFlag == null || x.ShStateFlag == 0));
             int todayShipmentCount = context.TShipments.AsNoTracking()
-                .Count(x => x.ShFlag == 0 && x.ShFinishDate != null && x.ShFinishDate >= today && x.ShFinishDate < tomorrow);
+                .Count(x => x.ShFlag != 2 && x.ShFinishDate != null && x.ShFinishDate >= today && x.ShFinishDate < tomorrow);
 
             int todaySaleCount = context.TSales.AsNoTracking()
-                .Count(x => x.SaFlag == 0 && x.SaDate >= today && x.SaDate < tomorrow);
+                .Count(x => x.SaFlag != 2 && x.SaDate >= today && x.SaDate < tomorrow);
             int totalSaleCount = context.TSales.AsNoTracking()
-                .Count(x => x.SaFlag == 0);
+                .Count(x => x.SaFlag != 2);
 
             int pendingHattyuCount = context.THattyus.AsNoTracking()
-                .Count(x => x.HaFlag == 0 && (x.WaWarehouseFlag == null || x.WaWarehouseFlag == 0));
+                .Count(x => x.HaFlag != 2 && (x.WaWarehouseFlag == null || x.WaWarehouseFlag == 0));
             int pendingWarehousingCount = context.TWarehousings.AsNoTracking()
-                .Count(x => x.WaFlag == 0 && (x.WaShelfFlag == null || x.WaShelfFlag == 0));
+                .Count(x => x.WaFlag != 2 && (x.WaShelfFlag == null || x.WaShelfFlag == 0));
             int todayWarehousingCount = context.TWarehousings.AsNoTracking()
-                .Count(x => x.WaFlag == 0 && x.WaDate != null && x.WaDate >= today && x.WaDate < tomorrow);
+                .Count(x => x.WaFlag != 2 && x.WaDate != null && x.WaDate >= today && x.WaDate < tomorrow);
 
             int todayOrders = context.TOrders.AsNoTracking()
-                .Count(x => x.OrFlag == 0 && x.OrDate >= today && x.OrDate < tomorrow);
+                .Count(x => x.OrFlag != 2 && x.OrDate >= today && x.OrDate < tomorrow);
             int todayChumon = context.TChumons.AsNoTracking()
-                .Count(x => x.ChFlag == 0 && x.ChDate != null && x.ChDate >= today && x.ChDate < tomorrow);
+                .Count(x => x.ChFlag != 2 && x.ChDate != null && x.ChDate >= today && x.ChDate < tomorrow);
             int todaySyukko = context.TSyukkos.AsNoTracking()
-                .Count(x => x.SyFlag == 0 && x.SyDate != null && x.SyDate >= today && x.SyDate < tomorrow);
+                .Count(x => x.SyFlag != 2 && x.SyDate != null && x.SyDate >= today && x.SyDate < tomorrow);
             int todayArrival = context.TArrivals.AsNoTracking()
-                .Count(x => x.ArFlag == 0 && x.ArDate != null && x.ArDate >= today && x.ArDate < tomorrow);
+                .Count(x => x.ArFlag != 2 && x.ArDate != null && x.ArDate >= today && x.ArDate < tomorrow);
+            int todayHattyu = context.THattyus.AsNoTracking()
+                .Count(x => x.HaFlag != 2 && x.HaDate >= today && x.HaDate < tomorrow);
 
-            int todayProcessedCount = todayOrders + todayChumon + todaySyukko + todayArrival + todayShipmentCount + todaySaleCount + todayWarehousingCount;
+            int todayProcessedCount = todayOrders + todayChumon + todaySyukko + todayArrival + todayShipmentCount + todaySaleCount + todayHattyu + todayWarehousingCount;
 
             return new DashboardStats
             {
                 ClientCount = clientCount,
                 ProductCount = productCount,
-                LowStockCount = lowStockCount,
+                StockCount = stockCount,
+                LowStockCount = lowStockItems.Count,
                 EmployeeCount = employeeCount,
                 PendingOrderCount = pendingOrderCount,
                 PendingChumonCount = pendingChumonCount,
@@ -187,7 +240,14 @@ namespace SalesManagement_SysDev
                 PendingHattyuCount = pendingHattyuCount,
                 PendingWarehousingCount = pendingWarehousingCount,
                 TodayWarehousingCount = todayWarehousingCount,
-                TodayProcessedCount = todayProcessedCount
+                TodayOrdersCount = todayOrders,
+                TodayChumonCount = todayChumon,
+                TodaySyukkoCount = todaySyukko,
+                TodayArrivalCount = todayArrival,
+                TodayHattyuCount = todayHattyu,
+                TodayProcessedCount = todayProcessedCount,
+                RefreshedAt = DateTime.Now,
+                LowStockItems = lowStockItems
             };
         }
 
@@ -210,7 +270,7 @@ namespace SalesManagement_SysDev
 
             if (stats.LowStockCount > 0)
             {
-                SetTextIfPresent("badge_Nav05", $"安全在庫注意 {stats.LowStockCount:N0}件", "#B45309");
+                SetTextIfPresent("badge_Nav05", $"安全在庫不足 {stats.LowStockCount:N0}件", "#B45309");
                 if (FindName("pill_Nav05") is Border pillLow)
                 {
                     pillLow.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEF3C7"));
@@ -218,7 +278,7 @@ namespace SalesManagement_SysDev
             }
             else
             {
-                SetTextIfPresent("badge_Nav05", "在庫点検完了", "#1E40AF");
+                SetTextIfPresent("badge_Nav05", $"在庫: {stats.StockCount:N0}件", "#1E40AF");
                 if (FindName("pill_Nav05") is Border pillOk)
                 {
                     pillOk.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DBEAFE"));
@@ -235,7 +295,7 @@ namespace SalesManagement_SysDev
                 : $"本日 {stats.TodayShipmentCount:N0}件");
             SetTextIfPresent("badge_Nav07", stats.TodaySaleCount > 0
                 ? $"本日売上 {stats.TodaySaleCount:N0}件"
-                : $"登録 {stats.TotalSaleCount:N0}件");
+                : $"累計 {stats.TotalSaleCount:N0}件");
             SetTextIfPresent("badge_Nav10", $"未入庫 {stats.PendingHattyuCount:N0}件");
             SetTextIfPresent("badge_Nav11", stats.PendingWarehousingCount > 0
                 ? $"未棚入 {stats.PendingWarehousingCount:N0}件"
@@ -251,7 +311,8 @@ namespace SalesManagement_SysDev
 
             SetTextIfPresent("txt_TodayProcessedCount", $"{stats.TodayProcessedCount:N0}件");
             SetTextIfPresent("txt_PendingAlertCount", $"{pendingAlerts:N0}件", pendingAlerts > 0 ? "#B45309" : "#0F172A");
-            SetTextIfPresent("txt_SystemStatus", "正常稼働中", "#0F172A");
+            SetTextIfPresent("txt_SystemStatus", "正常稼働中", "#15803D");
+            SetTextIfPresent("txt_LastRefreshed", $"お知らせ・システム稼働状況（最終更新: {stats.RefreshedAt:HH:mm:ss}）");
 
             if (stats.LowStockCount > 0)
             {
@@ -264,6 +325,100 @@ namespace SalesManagement_SysDev
             else
             {
                 SetTextIfPresent("txt_SystemNotice", "現在、未処理・在庫アラートはありません");
+            }
+
+            PopulateStatusDetailModal(stats, pendingAlerts);
+        }
+
+        private void PopulateStatusDetailModal(DashboardStats stats, int pendingAlerts)
+        {
+            SetTextIfPresent("detail_txt_LastUpdated", $"最終更新: {stats.RefreshedAt:yyyy/MM/dd HH:mm:ss}");
+            SetTextIfPresent("detail_txt_TodayTotal", $"{stats.TodayProcessedCount:N0}件");
+            SetTextIfPresent("detail_txt_PendingTotal", $"{pendingAlerts:N0}件");
+            SetTextIfPresent("detail_txt_LowStockTotal", $"{stats.LowStockCount:N0}件");
+
+            var rows = new List<WorkflowStatusItem>
+            {
+                CreateWorkflowRow("08", "受注管理", "未確定受注", stats.PendingOrderCount, stats.TodayOrdersCount),
+                CreateWorkflowRow("09", "注文管理", "未確定注文", stats.PendingChumonCount, stats.TodayChumonCount),
+                CreateWorkflowRow("12", "出庫管理", "未出庫処理", stats.PendingSyukkoCount, stats.TodaySyukkoCount),
+                CreateWorkflowRow("13", "入荷管理", "未検品入荷", stats.PendingArrivalCount, stats.TodayArrivalCount),
+                CreateWorkflowRow("14", "出荷管理", "未出荷伝票", stats.PendingShipmentCount, stats.TodayShipmentCount),
+                CreateWorkflowRow("07", "売上管理", "本日売上計上", 0, stats.TodaySaleCount, isPendingApplicable: false),
+                CreateWorkflowRow("10", "発注管理", "未入庫発注", stats.PendingHattyuCount, stats.TodayHattyuCount),
+                CreateWorkflowRow("11", "入庫管理", "未棚入入庫", stats.PendingWarehousingCount, stats.TodayWarehousingCount)
+            };
+
+            if (FindName("dg_WorkflowStatus") is DataGrid dgWorkflow)
+            {
+                dgWorkflow.ItemsSource = rows;
+            }
+
+            if (FindName("dg_LowStockAlerts") is DataGrid dgLowStock)
+            {
+                dgLowStock.ItemsSource = stats.LowStockItems;
+            }
+
+            if (FindName("btn_StatusGoInventory") is Button btnInv)
+            {
+                btnInv.Visibility = RoleHelper.CanAccessModule(_loggedInEmployee, "05")
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+
+            if (FindName("btn_StatusGoPurchase") is Button btnPur)
+            {
+                btnPur.Visibility = RoleHelper.CanAccessModule(_loggedInEmployee, "10")
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        private WorkflowStatusItem CreateWorkflowRow(
+            string tag,
+            string moduleName,
+            string statusLabel,
+            int pendingCount,
+            int todayCount,
+            bool isPendingApplicable = true)
+        {
+            return new WorkflowStatusItem
+            {
+                Tag = tag,
+                ModuleName = moduleName,
+                StatusLabel = statusLabel,
+                PendingText = isPendingApplicable ? $"{pendingCount:N0}件" : "-",
+                TodayText = $"{todayCount:N0}件",
+                ActionVisibility = RoleHelper.CanAccessModule(_loggedInEmployee, tag)
+                    ? Visibility.Visible
+                    : Visibility.Collapsed
+            };
+        }
+
+        private void OpenStatusDetailModal(int tabIndex)
+        {
+            if (_latestStats != null)
+            {
+                int pendingAlerts = _latestStats.PendingOrderCount
+                    + _latestStats.PendingChumonCount
+                    + _latestStats.PendingSyukkoCount
+                    + _latestStats.PendingArrivalCount
+                    + _latestStats.PendingShipmentCount
+                    + _latestStats.PendingHattyuCount
+                    + _latestStats.PendingWarehousingCount;
+                PopulateStatusDetailModal(_latestStats, pendingAlerts);
+            }
+
+            if (FindName("tab_StatusDetail") is TabControl tabControl
+                && tabIndex >= 0
+                && tabIndex < tabControl.Items.Count)
+            {
+                tabControl.SelectedIndex = tabIndex;
+            }
+
+            if (FindName("modal_StatusDetail") is Grid modal)
+            {
+                modal.Visibility = Visibility.Visible;
             }
         }
 
@@ -535,6 +690,72 @@ namespace SalesManagement_SysDev
         {
             if (sender is Button btn && btn.Tag is string tag)
             {
+                RequestNavigation(tag);
+            }
+        }
+
+        private void btn_RefreshDashboard_Click(object sender, RoutedEventArgs e)
+        {
+            RefreshDashboardStats();
+        }
+
+        private void btn_OpenStatusDetail_Click(object sender, RoutedEventArgs e)
+        {
+            OpenStatusDetailModal(0);
+        }
+
+        private void pnl_TodayProcessed_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            OpenStatusDetailModal(0);
+        }
+
+        private void pnl_PendingAlert_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            OpenStatusDetailModal(0);
+        }
+
+        private void pnl_SystemNotice_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            int tabIndex = (_latestStats?.LowStockCount ?? 0) > 0 ? 1 : 0;
+            OpenStatusDetailModal(tabIndex);
+        }
+
+        private void btn_CloseStatusDetail_Click(object sender, RoutedEventArgs e)
+        {
+            if (FindName("modal_StatusDetail") is Grid modal)
+            {
+                modal.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void modal_StatusDetail_Backdrop_Click(object sender, MouseButtonEventArgs e)
+        {
+            if (FindName("modal_StatusDetail") is Grid modal)
+            {
+                modal.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void btn_StatusRowNavigate_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag is string tag)
+            {
+                if (FindName("modal_StatusDetail") is Grid modal)
+                {
+                    modal.Visibility = Visibility.Collapsed;
+                }
+                RequestNavigation(tag);
+            }
+        }
+
+        private void btn_StatusQuickNav_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag is string tag)
+            {
+                if (FindName("modal_StatusDetail") is Grid modal)
+                {
+                    modal.Visibility = Visibility.Collapsed;
+                }
                 RequestNavigation(tag);
             }
         }

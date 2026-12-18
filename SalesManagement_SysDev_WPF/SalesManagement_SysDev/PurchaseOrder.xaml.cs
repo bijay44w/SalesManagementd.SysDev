@@ -757,7 +757,7 @@ namespace SalesManagement_SysDev
             editingDetails =
                 new List<PurchaseOrderDetailItem>();
 
-            txt_EditTitle.Text = "発注登録";
+            txt_EditTitle.Text = "新規発注登録";
 
             // 仕入先選択・メーカーID・絞り込みを初期化
             _selectedMakerId = null;
@@ -790,7 +790,7 @@ namespace SalesManagement_SysDev
             txt_EditError.Visibility = Visibility.Collapsed;
             txt_EditError.Text = "";
 
-            btn_EditSave.Content = "登録";
+            btn_EditSave.Content = "発注を登録する";
 
             modal_OrderEdit.Visibility = Visibility.Visible;
         }
@@ -1243,11 +1243,8 @@ namespace SalesManagement_SysDev
             object sender,
             MouseButtonEventArgs e)
         {
-            if (e.OriginalSource == modal_OrderEdit)
-            {
-                modal_OrderEdit.Visibility =
-                    Visibility.Collapsed;
-            }
+            modal_OrderEdit.Visibility =
+                Visibility.Collapsed;
         }
 
         private void EditDialog_MouseLeftButtonDown(
