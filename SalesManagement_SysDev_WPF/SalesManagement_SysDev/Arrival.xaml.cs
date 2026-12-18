@@ -532,6 +532,11 @@ namespace SalesManagement_SysDev
             _loggedInEmployee = employee;
         }
 
+        private void btn_BackToMainMenu_Click(object sender, RoutedEventArgs e)
+        {
+            F_Home.ReturnToMainMenu(this);
+        }
+
         private void Arrival_Loaded(object sender, RoutedEventArgs e)
         {
             LoadMakers();

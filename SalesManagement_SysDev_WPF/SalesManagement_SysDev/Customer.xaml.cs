@@ -23,6 +23,11 @@ namespace SalesManagement_SysDev
             Loaded += Customer_Loaded;
         }
 
+        private void btn_BackToMainMenu_Click(object sender, RoutedEventArgs e)
+        {
+            F_Home.ReturnToMainMenu(this);
+        }
+
         private void Customer_Loaded(object sender, RoutedEventArgs e)
         {
             LoadOffices();

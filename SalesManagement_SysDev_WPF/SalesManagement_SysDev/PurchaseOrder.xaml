@@ -259,13 +259,22 @@
                                Foreground="#0F172A"/>
                 </StackPanel>
 
-                <TextBlock Grid.Column="2"
-                           Text="[直接検索 / 即時反映]"
-                           Foreground="#64748B"
-                           FontSize="11"
-                           FontWeight="SemiBold"
-                           VerticalAlignment="Center"
-                           Margin="10,0,16,0"/>
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="10,0,0,0">
+
+                    <TextBlock Text="[直接検索 / 即時反映]"
+                               Foreground="#64748B"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,14,0"/>
+
+                    <Button x:Name="btn_BackToMainMenu"
+                            Style="{StaticResource BackToMainMenuButtonStyle}"
+                            Click="btn_BackToMainMenu_Click"/>
+                </StackPanel>
             </Grid>
         </Border>
 

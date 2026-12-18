@@ -32,6 +32,11 @@ namespace SalesManagement_SysDev
             LoadShippings();
         }
 
+        private void btn_BackToMainMenu_Click(object sender, RoutedEventArgs e)
+        {
+            F_Home.ReturnToMainMenu(this);
+        }
+
         private void LoadShippings()
         {
             try

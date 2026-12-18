@@ -473,6 +473,17 @@ namespace SalesManagement_SysDev
             NavigateToTag(tag);
         }
 
+        /// <summary>
+        /// 各管理画面からメインメニューへ戻るための共通ヘルパー
+        /// </summary>
+        public static void ReturnToMainMenu(DependencyObject source)
+        {
+            if (source != null && Window.GetWindow(source) is F_Home home)
+            {
+                home.NavigateToTag("00");
+            }
+        }
+
         private void MenuButton_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button button)

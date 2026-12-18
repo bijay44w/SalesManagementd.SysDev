@@ -32,6 +32,11 @@ namespace SalesManagement_SysDev
             _loggedInEmployee = employee;
         }
 
+        private void btn_BackToMainMenu_Click(object sender, RoutedEventArgs e)
+        {
+            F_Home.ReturnToMainMenu(this);
+        }
+
         /// <summary>
         /// 入庫一覧を読み込む
         /// </summary>

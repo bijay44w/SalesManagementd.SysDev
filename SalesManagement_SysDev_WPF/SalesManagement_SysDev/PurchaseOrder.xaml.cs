@@ -86,6 +86,11 @@ namespace SalesManagement_SysDev
             ShowOrderView();
         }
 
+        private void btn_BackToMainMenu_Click(object sender, RoutedEventArgs e)
+        {
+            F_Home.ReturnToMainMenu(this);
+        }
+
         // =========================================
         // DBデータ読み込み
         // =========================================

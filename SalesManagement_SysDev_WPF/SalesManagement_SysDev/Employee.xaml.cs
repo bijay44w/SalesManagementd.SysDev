@@ -30,6 +30,11 @@ namespace SalesManagement_SysDev
             Loaded += Employee_Loaded;
         }
 
+        private void btn_BackToMainMenu_Click(object sender, RoutedEventArgs e)
+        {
+            F_Home.ReturnToMainMenu(this);
+        }
+
         // =========================================================
         // 初期表示
         // =========================================================

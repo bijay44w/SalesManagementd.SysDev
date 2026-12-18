@@ -136,7 +136,10 @@
                     </StackPanel>
                 </StackPanel>
 
-                <TextBlock Grid.Column="1" Text="【注文検索 / 確定・出庫指示】" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="【注文検索 / 確定・出庫指示】" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    <Button x:Name="btn_BackToMainMenu" Style="{StaticResource BackToMainMenuButtonStyle}" Click="btn_BackToMainMenu_Click"/>
+                </StackPanel>
             </Grid>
         </Border>
 

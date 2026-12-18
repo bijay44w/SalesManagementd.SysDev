@@ -42,6 +42,11 @@ namespace SalesManagement_SysDev
             Loaded += Order_Loaded;
         }
 
+        private void btn_BackToMainMenu_Click(object sender, RoutedEventArgs e)
+        {
+            F_Home.ReturnToMainMenu(this);
+        }
+
         private void Order_Loaded(object sender, RoutedEventArgs e)
         {
             LoadMasters();

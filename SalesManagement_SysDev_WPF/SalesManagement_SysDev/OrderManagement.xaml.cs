@@ -37,6 +37,11 @@ namespace SalesManagement_SysDev
             Loaded += OrderManagement_Loaded;
         }
 
+        private void btn_BackToMainMenu_Click(object sender, RoutedEventArgs e)
+        {
+            F_Home.ReturnToMainMenu(this);
+        }
+
         private void OrderManagement_Loaded(object sender, RoutedEventArgs e)
         {
             cmb_SearchStatus.SelectedIndex = 0;
